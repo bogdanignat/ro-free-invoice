@@ -1,4 +1,5 @@
 import type { CompanyProposal, CompanySuggestion } from "./company-lookup-model.ts"
+import { LEGAL_FORM_OPTIONS } from "./issuer-legal-forms.ts"
 import { romanianCountyName, type RomanianCounty } from "./romanian-counties.ts"
 
 /**
@@ -37,3 +38,13 @@ export const proposalVatLine = (proposal: CompanyProposal, use: ProposalVatUse):
 /** openapi.ro's address line, for the user to copy the city and street from. */
 export const proposalAddressReference = (proposal: CompanyProposal): string | undefined =>
   proposal.address.original === undefined ? undefined : `Adresa la furnizor: ${proposal.address.original}`
+
+/** The issuer's own data the provider also states: "Formă juridică: … · Telefon: …", each part only when present. */
+export const proposalIdentityLine = (proposal: CompanyProposal): string | undefined => {
+  const parts = [
+    proposal.legalForm === undefined ? undefined
+      : `Formă juridică: ${LEGAL_FORM_OPTIONS.find((option) => option.value === proposal.legalForm)?.label ?? proposal.legalForm}`,
+    proposal.phone === undefined ? undefined : `Telefon: ${proposal.phone}`,
+  ].filter((part) => part !== undefined)
+  return parts.length === 0 ? undefined : parts.join(" · ")
+}

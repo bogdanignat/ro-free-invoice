@@ -22,7 +22,7 @@ const issuer: Issuer = {
   organizationId: "org", name: "Beta", fiscalIdentifier: "321",
   address: { countryCode: "RO", city: "B", street: "s", county: "RO-B", sector: 1 },
   legalForm: "srl", tradeRegistryNumber: "J40/1/2020", iban: "RO00XXXX0000000000", bankName: "Banca",
-  socialCapital: "100.00", defaultCurrency: "RON", defaultPaymentTermDays: 14,
+  socialCapital: "100.00", phone: "", email: "", web: "", defaultCurrency: "RON", defaultPaymentTermDays: 14,
   vatConfigurations: [
     { code: "RO_STANDARD", rate: "19.00", vatCategoryCode: "S", vatExemptionReason: null, effectiveFrom: "2024-01-01", effectiveTo: "2025-07-31" },
     { code: "RO_STANDARD", rate: "21.00", vatCategoryCode: "S", vatExemptionReason: null, effectiveFrom: "2025-08-01" },

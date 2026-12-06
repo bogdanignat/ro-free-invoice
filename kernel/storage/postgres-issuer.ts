@@ -5,7 +5,7 @@ import { optionalMoneyValue } from "./postgres-money.ts"
 import { addressColumns, addressValues, firstRow, integer, optionalText, text } from "./postgres-rows.ts"
 import { assignExcluded, insertStatement, pairs } from "./postgres-sql.ts"
 import { vatTreatment, vatTreatmentFrom } from "./postgres-document-lines.ts"
-import { brandingFrom, issuerColumns, issuerCompanyDetailsFrom } from "./postgres-document-parties.ts"
+import { brandingFrom, issuerColumns, issuerCompanyDetailsFrom, issuerContactValues } from "./postgres-document-parties.ts"
 import type { TransactionClient } from "./postgres-transaction.ts"
 
 const issuerTableColumns = [
@@ -20,6 +20,7 @@ export const issuerTransactionAdapter = (client: TransactionClient): IssuerTrans
     const statement = insertStatement("issuers", pairs(issuerTableColumns, [
       issuer.organizationId, issuer.name, issuer.fiscalIdentifier, ...addressValues(issuer.address),
       issuer.legalForm, issuer.tradeRegistryNumber, issuer.iban, issuer.bankName, optionalMoneyValue(issuer.socialCapital),
+      ...issuerContactValues(issuer),
       issuer.defaultCurrency, issuer.defaultPaymentTermDays,
       issuer.branding === null ? null : JSON.stringify(issuer.branding),
     ]))

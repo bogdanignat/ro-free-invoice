@@ -30,6 +30,7 @@ const invoice: RenderableInvoice = {
     tradeRegistryNumber: "J22/123/2020",
     iban: "RO49AAAA1B31007593840000",
     bankName: "Banca Română",
+    phone: "", email: "", web: "",
     socialCapital: "1000.00",
     name: "Știință și Tehnică SRL",
     fiscalIdentifier: "12345674",

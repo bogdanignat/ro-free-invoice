@@ -1,4 +1,5 @@
 import { bankNameValue, ibanValue, socialCapitalValue, tradeRegistryValue } from "./issuer-legal.ts"
+import { contactValue } from "./issuer-contact.ts"
 import { brandTextIssue, brandTextValue, type BrandingImageDraft } from "./issuer-branding.ts"
 import { issuerSectorRequired, vatSelectionOf, type IssuerSettingsForm } from "./issuer-form.ts"
 import { isRomanianCountyCode, type RomanianCounty } from "./romanian-counties.ts"
@@ -21,7 +22,7 @@ import type { IssuerInput } from "./settings-client.ts"
  */
 export type IssuerField =
   | "name" | "fiscalIdentifier" | "legalForm" | "tradeRegistryNumber" | "socialCapital" | "iban"
-  | "bankName" | "city" | "street" | "county" | "sector" | "brandText"
+  | "bankName" | "phone" | "email" | "web" | "city" | "street" | "county" | "sector" | "brandText"
   /** Never answered here: the logo is refused while it is read, not when the form is validated. */
   | "brandImage"
   | "defaultPaymentTermDays" | "vatEffectiveFrom"
@@ -61,6 +62,12 @@ export const issuerPayload = (
   if (iban.kind === "issue") return issue("iban", iban.message)
   const bankName = bankNameValue(form.bankName)
   if (bankName.kind === "issue") return issue("bankName", bankName.message)
+  const phone = contactValue("phone", form.phone)
+  if (phone.kind === "issue") return issue("phone", phone.message)
+  const email = contactValue("email", form.email)
+  if (email.kind === "issue") return issue("email", email.message)
+  const web = contactValue("web", form.web)
+  if (web.kind === "issue") return issue("web", web.message)
   const city = form.city.trim()
   if (city === "") return issue("city", "Localitatea este obligatorie.")
   const street = form.street.trim()
@@ -99,6 +106,9 @@ export const issuerPayload = (
       iban: iban.value,
       bankName: bankName.value,
       socialCapital: socialCapital.value,
+      phone: phone.value,
+      email: email.value,
+      web: web.value,
       defaultCurrency: "RON",
       defaultPaymentTermDays: term,
       vatChange: vatChangeFromSelection(vatSelectionOf(form)),

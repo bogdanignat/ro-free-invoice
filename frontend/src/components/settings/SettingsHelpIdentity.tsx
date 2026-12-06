@@ -8,10 +8,11 @@ import { HelpItem, HelpSection } from "./SettingsHelpEntries.tsx"
 export const SettingsHelpIdentity = () => <>
   <HelpSection title="Identificarea firmei">
     <HelpItem term="CUI / identificator fiscal">Poate fi introdus cu sau fără prefixul „RO”. Prefixul introdus este eliminat, nu modifică regimul TVA, iar cifra de control este verificată la salvare.</HelpItem>
-    <HelpItem term="Formă juridică">Alege explicit SRL sau PFA. Aplicația nu presupune automat o formă juridică pentru un profil nou.</HelpItem>
-    <HelpItem term="Nr. Registrul Comerțului">Acceptă formatul clasic, de exemplu „J40/1234/2020”, sau identificatorul nou format din J/F și 13 cifre. Poți salva temporar câmpul gol, dar emiterea cere această informație.</HelpItem>
-    <HelpItem term="Capital social">Sumă în RON, cu maximum 16 cifre întregi și două zecimale. Este necesară la emitere pentru SRL, nu și pentru PFA.</HelpItem>
+    <HelpItem term="Formă juridică">Alege explicit forma: SRL, SA, SCA, SNC, SCS, PFA, II, IF sau „Altă formă” (profesie liberală, ONG, instituție). Aplicația nu presupune automat o formă juridică pentru un profil nou.</HelpItem>
+    <HelpItem term="Nr. Registrul Comerțului">Acceptă formatul clasic, de exemplu „J40/1234/2020”, sau identificatorul nou format din J/F și 13 cifre. Poți salva temporar câmpul gol, dar emiterea îl cere la toate formele, în afară de „Altă formă”, unde e opțional.</HelpItem>
+    <HelpItem term="Capital social">Sumă în RON, cu maximum 16 cifre întregi și două zecimale. Este necesară la emitere pentru SRL, SA și SCA; la SA și SCA se trece capitalul subscris și vărsat. La celelalte forme este opțională.</HelpItem>
     <HelpItem term="IBAN și bancă">Sunt opționale. Spațiile din IBAN sunt eliminate la salvare, literele devin majuscule și cifra de control este verificată.</HelpItem>
+    <HelpItem term="Telefon, email și site web">Sunt opționale. Apar pe PDF și pe documente doar dacă sunt completate și sunt copiate pe document la emitere.</HelpItem>
     <HelpItem term="Județ și cod poștal">Județul este obligatoriu, codul poștal este opțional; ambele completează adresa fiscală afișată în documentele emise.</HelpItem>
   </HelpSection>
   <HelpSection title="Brand documente">

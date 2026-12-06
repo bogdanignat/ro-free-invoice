@@ -96,3 +96,11 @@ void test("the card's words: county name, warnings, VAT suggested or informative
   assert.match(proposalVatLine(anaf, "suggested"), /o poți schimba/u)
   assert.match(proposalVatLine(anaf, "informative"), /nu se schimbă/u)
 })
+
+void test("the decoder refuses a legal form it does not know and a phone that is no text", () => {
+  const base = { name: "X", cui: "13548146", vatRegistered: false, deregistered: false, address: {} }
+  assert.throws(() => decodeProposal({ ...base, legalForm: "gmbh" }))
+  assert.throws(() => decodeProposal({ ...base, legalForm: 1 }))
+  assert.throws(() => decodeProposal({ ...base, phone: 700000000 }))
+  assert.equal("legalForm" in decodeProposal(base) || "phone" in decodeProposal(base), false)
+})

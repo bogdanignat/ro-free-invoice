@@ -146,9 +146,11 @@ incompletă”, cu ce mai lipsește și linkul spre locul unde se rezolvă):
 
 1. **Login.** Deschide `PUBLIC_ORIGIN`, introdu tokenul API (conținutul fișierului de la
    `AUTH_TOKEN_PATH`) și apasă „Deblochează aplicația”. Browserul păstrează doar o sesiune.
-2. **Firma emitentă.** În **Setări** (pagina **Date firmă**): forma juridică (SRL sau PFA),
-   denumirea, CUI-ul, Registrul Comerțului, capitalul social (la SRL), adresa, IBAN-ul și
-   regimul TVA. Fără Registrul Comerțului (și capital, la SRL) nu se poate emite.
+2. **Firma emitentă.** În **Setări** (pagina **Date firmă**): forma juridică (SRL, SA,
+   SCA, SNC, SCS, PFA, II, IF sau „Altă formă” pentru profesii liberale, ONG-uri, instituții),
+   denumirea, CUI-ul, Registrul Comerțului, capitalul social (la SRL, SA și SCA; la SA și SCA
+   cel subscris și vărsat), adresa, IBAN-ul și regimul TVA. Fără Registrul Comerțului (la
+   toate formele, în afară de „Altă formă”) și fără capital (la SRL, SA și SCA) nu se poate emite.
 3. **Seriile.** Pe aceeași pagină, în **Serii de documente**, adaugi cu „Adaugă seria” cel
    puțin o serie pentru „Factură” (și una pentru „Proformă”, dacă le folosești). O serie
    adăugată nu se mai editează și nu se șterge; o arhivezi din același tabel („Arhivează” / „Reactivează”),

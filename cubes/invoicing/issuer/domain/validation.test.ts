@@ -43,6 +43,7 @@ void test("requires a Romanian CUI, RON currency and valid VAT tuples for the is
     socialCapital: "200.00",
     iban: "",
     bankName: "",
+    phone: "", email: "", web: "",
     defaultCurrency: "RON",
     defaultPaymentTermDays: 15,
     branding: null,
@@ -85,6 +86,7 @@ void test("rejects overlapping effective ranges for the same tax code", () => {
     socialCapital: "200.00",
     iban: "",
     bankName: "",
+    phone: "", email: "", web: "",
     defaultCurrency: "RON",
     defaultPaymentTermDays: 15,
     branding: null,
@@ -121,7 +123,7 @@ void test("rejects overlapping effective ranges for the same tax code", () => {
 
 void test("issuer legal details and VAT changes are refused with a code the browser says in Romanian", () => {
   const details = { legalForm: "srl" as const, tradeRegistryNumber: "", iban: "", bankName: "", socialCapital: "" }
-  assert.throws(() => normalizeIssuerDetails({ ...details, legalForm: "sa" as never }), { details: [{ code: "legal_form_invalid", field: "legalForm" }] })
+  assert.throws(() => normalizeIssuerDetails({ ...details, legalForm: "llc" as never }), { details: [{ code: "legal_form_invalid", field: "legalForm" }] })
   assert.throws(() => normalizeIssuerDetails({ ...details, tradeRegistryNumber: "J40-123" }),
     { details: [{ code: "trade_registry_invalid", field: "tradeRegistryNumber" }] })
   assert.throws(() => normalizeIssuerDetails({ ...details, iban: "RO49AAAA1B31007593840001" }), { details: [{ code: "iban_checksum", field: "iban" }] })

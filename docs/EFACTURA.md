@@ -61,8 +61,9 @@ offending field at once.
   BT-32, which we render under its own tax scheme precisely because it is not a
   VAT registration. BR-RO-065 accepts BT-32 and BR-CO-26 does not, so a seller
   carrying only that one satisfies the national rule and fails the European
-  one. Issuance already requires the trade registry number (BT-30), so the
-  product cannot reach this; the contract can.
+  one. Issuance requires the trade registry number (BT-30) except for legal form
+  `other`; there BT-30 carries the CUI, as for the buyer, so the seller is still
+  identified.
 - Code lists, in `codelists.ts`: the country code (BR-CL-14, the EN 16931 list
   — `1A` and `XI` are in it, `UK` is not), the VAT exemption reason code
   (BR-CL-22) and the country prefix of a VAT identifier (BR-CO-09, the same list

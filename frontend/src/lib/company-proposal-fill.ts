@@ -48,11 +48,15 @@ export const customerFill = (form: CustomerForm, proposal: CompanyProposal): Par
     ...stringAddressFill(form, proposal.address),
   }
 
-/** The issuer: identity, trade register number and address. Its VAT regime is never touched. */
+/** The issuer: identity, legal form, trade register number, address, and the phone only while the form has none. Its VAT regime is never touched. */
 export const issuerFill = (form: IssuerSettingsForm, proposal: CompanyProposal): Partial<IssuerSettingsForm> => ({
   name: proposal.name,
   fiscalIdentifier: proposal.cui,
-  ...definedFields<Partial<IssuerSettingsForm>>({ tradeRegistryNumber: proposal.tradeRegisterNumber }),
+  ...definedFields<Partial<IssuerSettingsForm>>({
+    legalForm: proposal.legalForm,
+    tradeRegistryNumber: proposal.tradeRegisterNumber,
+    phone: form.phone.trim() === "" ? proposal.phone : undefined,
+  }),
   ...stringAddressFill(form, proposal.address),
 })
 

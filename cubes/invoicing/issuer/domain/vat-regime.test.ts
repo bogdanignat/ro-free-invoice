@@ -11,7 +11,7 @@ import { currentVatRegistration, scheduleVatRegistration, validateVatForIssuance
 const issuer = (vatConfigurations: IssuerProfile["vatConfigurations"]): IssuerProfile => ({
   organizationId: "org-1", name: "Exemplu", fiscalIdentifier: "12345674",
   address: { countryCode: "RO", city: "Iași", street: "Strada 1", county: "RO-IS" },
-  legalForm: "srl", tradeRegistryNumber: "J22/1/2020", iban: "", bankName: "", socialCapital: "200.00",
+  legalForm: "srl", tradeRegistryNumber: "J22/1/2020", iban: "", bankName: "", phone: "", email: "", web: "", socialCapital: "200.00",
   defaultCurrency: "RON", defaultPaymentTermDays: 15, vatConfigurations, branding: null,
 })
 const taxable = { vatCategoryCode: "S" as const, vatExemptionReason: null }

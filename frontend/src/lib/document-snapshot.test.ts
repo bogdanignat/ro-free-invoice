@@ -23,7 +23,7 @@ const issuer = {
   tradeRegistryNumber: "J40/1234/2020",
   iban: "RO49AAAA1B31007593840000",
   bankName: "Banca Transilvania",
-  socialCapital: "200.00",
+  socialCapital: "200.00", phone: "", email: "", web: "",
   vatRegistered: true,
 }
 
@@ -335,4 +335,13 @@ void test("a taxable VAT row states its rate and reads its absent reason as a da
   assert.deepEqual(view.vatRows[0], {
     key: "S-21.00", rate: "TVA 21%", base: "1,000.00 RON", amount: "210.00 RON", note: "—",
   })
+})
+
+// The server always sends the three keys, so an answer without one is refused, not read as empty.
+void test("an issuer without a contact key, or with one that is not text, is refused", () => {
+  for (const field of ["phone", "email", "web"] as const) {
+    const withoutKey = Object.fromEntries(Object.entries(issuer).filter(([key]) => key !== field))
+    assert.throws(() => decodeIssuedInvoice({ ...invoiceJson, issuer: withoutKey }), new RegExp(`invalid ${field}`, "u"))
+    assert.throws(() => decodeIssuedInvoice({ ...invoiceJson, issuer: { ...issuer, [field]: null } }), new RegExp(`invalid ${field}`, "u"))
+  }
 })

@@ -8,7 +8,7 @@ const SAVED = {
   organizationId: "org-1", name: "Firma Test SRL", fiscalIdentifier: "12345674",
   address: { countryCode: "RO", city: "Cluj-Napoca", street: "Str. Mică 1", county: "RO-CJ" },
   legalForm: "srl", tradeRegistryNumber: "J12/1234/2020", iban: "RO49AAAA1B31007593840000", bankName: "Banca Test",
-  socialCapital: "200.00", defaultCurrency: "RON", defaultPaymentTermDays: 15,
+  socialCapital: "200.00", phone: "", email: "", web: "", defaultCurrency: "RON", defaultPaymentTermDays: 15,
   vatConfigurations: [], currentVat: null, vatPeriods: [], branding: null,
 }
 

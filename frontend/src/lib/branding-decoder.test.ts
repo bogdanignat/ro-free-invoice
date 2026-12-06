@@ -13,7 +13,7 @@ const ISSUER = {
   tradeRegistryNumber: "J12/1234/2020",
   iban: "RO49AAAA1B31007593840000",
   bankName: "Banca Test",
-  socialCapital: "200.00",
+  socialCapital: "200.00", phone: "", email: "", web: "",
   defaultCurrency: "RON",
   defaultPaymentTermDays: 15,
   vatConfigurations: [],

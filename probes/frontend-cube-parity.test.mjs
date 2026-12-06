@@ -6,11 +6,13 @@ import { negateDecimal } from "../cubes/invoicing/corrections/index.ts"
 import { characterCount, normalizeSpace } from "../cubes/invoicing/efactura/decimals.ts"
 import { ROMANIAN_COUNTIES, addressCountyName } from "../cubes/invoicing/index.ts"
 import { ciusTextLength, validateVatTreatment } from "../cubes/invoicing/domain/validation.ts"
-import { normalizeIssuerDetails, validateIssuerForIssuance } from "../cubes/invoicing/issuer/index.ts"
+import { LEGAL_FORMS as CUBE_LEGAL_FORMS, normalizeIssuerContact, normalizeIssuerDetails, validateIssuerForIssuance } from "../cubes/invoicing/issuer/index.ts"
+import { LEGAL_FORMS } from "../frontend/src/lib/issuer-legal-forms.ts"
 import { romanianVatRates } from "../cubes/invoicing/issuer/domain/vat-catalogue.ts"
 import { canonicalVatTreatment } from "../frontend/src/lib/draft-decoders.ts"
 import * as pdfFormat from "../kernel/documents/pdf-format.ts"
 import { issuerIssuanceWarning } from "../frontend/src/lib/invoice-authoring-workflow.ts"
+import { contactValue } from "../frontend/src/lib/issuer-contact.ts"
 import { socialCapitalValue } from "../frontend/src/lib/issuer-legal.ts"
 import * as frontendMoney from "../frontend/src/lib/money.ts"
 import { addressCountyName as frontendAddressCountyName } from "../frontend/src/lib/romanian-counties.ts"
@@ -45,6 +47,10 @@ void test("the cube counts a text the way the e-Factura export counts it", () =>
   }
 })
 
+void test("the browser knows exactly the legal forms the cube accepts", () => {
+  assert.deepEqual([...LEGAL_FORMS], [...CUBE_LEGAL_FORMS])
+})
+
 void test("the editor warns about the issuer exactly when issuance would refuse it", () => {
   const complete = { legalForm: "srl", tradeRegistryNumber: "J40/123/2020", socialCapital: "200.00", iban: "", bankName: "" }
   const cases = [
@@ -52,6 +58,9 @@ void test("the editor warns about the issuer exactly when issuance would refuse 
     { ...complete, socialCapital: "" },
     { ...complete, legalForm: "pfa", socialCapital: "" },
     { ...complete, tradeRegistryNumber: "" },
+    ...LEGAL_FORMS.flatMap((legalForm) => [
+      { ...complete, legalForm }, { ...complete, legalForm, socialCapital: "" }, { ...complete, legalForm, tradeRegistryNumber: "" },
+    ]),
   ]
   for (const issuer of cases) {
     let refused = false
@@ -168,5 +177,24 @@ void test("every issue code of the cube has a Romanian message, and the table ho
   for (const [code, template] of Object.entries(issueTemplates)) {
     const carried = ["field", ...placeholders(template)]
     for (const name of placeholders(issueMessages[code])) assert.ok(carried.includes(name), `${code} {${name}}`)
+  }
+})
+
+void test("the browser admits an issuer contact exactly when the cube does, with the same code", () => {
+  const samples = {
+    phone: ["", "  ", "+40 722 000 000", " +40 (232) 123.456 ", "123456", "1234567890123456", "0232-abc-123", "0232;0744", "07\u200b44123456", `0${"1".repeat(100)}`],
+    email: ["", "contact@firma.ro", " a@b.ro ", "exemplu.ro", "a@b", "a@@b.ro", "a b@exemplu.ro", "a@exemplu.ro,b@exemplu.ro", "<a@exemplu.ro>", "a@exemplu..ro", `${"a".repeat(96)}@b.ro`],
+    web: ["", "https://firma.ro", "HTTP://exemplu.ro:8080", "https://exemplu.ro:8443/ro/contact?a=1#x", "exemplu.ro", "javascript:alert(1)", "ftp://exemplu.ro",
+      "https://", "https://exemplu.ro@evil.ro", "https://exemplu.ro/@evil.ro", "https://exemplu.ro/?u=a@b", "https://exemplu.ro\\@evil.ro", 'https://a"<b>', 'https://a/"<b>', "https://a:b:c",
+      "https://exemplu.ro:123456", "https://exemplu.ro/a\u2028b", `https://${"a".repeat(100)}.ro`, "https://ex ample.ro", "https://țară.ro/ș"],
+  }
+  for (const [field, values] of Object.entries(samples)) {
+    for (const value of values) {
+      let cube = "ready"
+      try { normalizeIssuerContact({ [field]: value }) } catch (error) { cube = error.details[0].code }
+      const browser = contactValue(field, value)
+      assert.equal(browser.kind === "ready" ? "ready" : `issuer_${field}_invalid`, cube, `${field} ${JSON.stringify(value)}`)
+      if (browser.kind === "ready") assert.equal(browser.value, normalizeIssuerContact({ [field]: value })[field], `${field} ${JSON.stringify(value)}`)
+    }
   }
 })

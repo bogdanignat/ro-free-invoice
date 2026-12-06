@@ -1,16 +1,20 @@
 import { validationFailure } from "../../contracts/failures.ts"
 import * as issue from "../../issues/index.ts"
 import { formatDecimal, parseUnsignedDecimal } from "../../money/index.ts"
-import type { IssuerCompanySnapshot } from "../../domain/invoice.ts"
+import type { IssuerCompanySnapshot, LegalForm } from "../../domain/invoice.ts"
 
 type CompanyDetails = Pick<IssuerCompanySnapshot, "legalForm" | "tradeRegistryNumber" | "iban" | "bankName" | "socialCapital">
+export const LEGAL_FORMS = ["srl", "sa", "sca", "snc", "scs", "pfa", "ii", "if", "other"] as const satisfies ReadonlyArray<LegalForm>
+export const isLegalForm = (value: unknown): value is LegalForm => LEGAL_FORMS.some((form) => form === value)
+// Legea 31/1990 art. 74: the company types with share capital state it on every document.
+const capitalRequired = (form: LegalForm): boolean => form === "srl" || form === "sa" || form === "sca"
 const fail = (detail: issue.IssueDetail): never => { throw validationFailure([detail]) }
 
 const text = (value: unknown, field: string): string => typeof value === "string" ? value : fail(issue.invalidInput(field))
 
 export const normalizeIssuerDetails = (input: CompanyDetails): CompanyDetails => {
   const legalForm: unknown = input.legalForm
-  if (legalForm !== "srl" && legalForm !== "pfa") return fail(issue.legalFormInvalid())
+  if (!isLegalForm(legalForm)) return fail(issue.legalFormInvalid())
   const tradeRegistryNumber = text(input.tradeRegistryNumber, "tradeRegistryNumber").trim().toUpperCase()
   if (tradeRegistryNumber !== "" && (tradeRegistryNumber.length > 32
     || !/^(?:[JF]\d{1,2}\/\d+\/\d{4}|[JF]\d{13})$/.test(tradeRegistryNumber))) {
@@ -43,6 +47,29 @@ export const normalizeIssuerDetails = (input: CompanyDetails): CompanyDetails =>
   return { legalForm, tradeRegistryNumber, iban, bankName, socialCapital }
 }
 
+type Contact = Pick<IssuerCompanySnapshot, "phone" | "email" | "web">
+const CONTACT_MAX = 100
+const contactPatterns = {
+  phone: /^[0-9 +./()-]+$/u,
+  email: /^[^\s@,;<>]+@[^\s@,;<>.]+(?:\.[^\s@,;<>.]+)+$/u,
+  web: /^https?:\/\/[\p{L}\p{N}][\p{L}\p{N}.-]*(?::\d{1,5})?(?:[/?#][^\s@"<>\\]*)?$/iu,
+}
+const contactIssues = { phone: issue.phoneInvalid, email: issue.emailInvalid, web: issue.webInvalid }
+const digitCount = (value: string): number => value.replace(/\D/gu, "").length
+
+/** Written only through the profile save: stored and issued snapshots are never re-checked, so old documents keep reading. */
+export const normalizeIssuerContact = (input: Partial<Contact>): Contact => {
+  const normalized = { phone: "", email: "", web: "" }
+  for (const field of ["phone", "email", "web"] as const) {
+    const value = text(input[field] ?? "", field).trim()
+    if (value === "") continue
+    if (Array.from(value).length > CONTACT_MAX || /[\p{C}\p{Zl}\p{Zp}]/u.test(value) || !contactPatterns[field].test(value)
+      || (field === "phone" && (digitCount(value) < 7 || digitCount(value) > 15))) return fail(contactIssues[field]())
+    normalized[field] = value
+  }
+  return normalized
+}
+
 // Validate the stored snapshot itself; never substitute today's issuer when
 // converting a proforma or correcting a previously issued invoice.
 export const validateIssuerForIssuance = (issuer: CompanyDetails): void => {
@@ -51,7 +78,7 @@ export const validateIssuerForIssuance = (issuer: CompanyDetails): void => {
   for (const field of Object.keys(normalized) as (keyof CompanyDetails)[]) {
     if (issuer[field] !== normalized[field]) issues.push(issue.notCanonical(field))
   }
-  if (normalized.tradeRegistryNumber === "") issues.push(issue.requiredForIssuance("tradeRegistryNumber"))
-  if (normalized.legalForm === "srl" && normalized.socialCapital === "") issues.push(issue.socialCapitalRequired())
+  if (normalized.legalForm !== "other" && normalized.tradeRegistryNumber === "") issues.push(issue.requiredForIssuance("tradeRegistryNumber"))
+  if (capitalRequired(normalized.legalForm) && normalized.socialCapital === "") issues.push(issue.socialCapitalRequired())
   if (issues.length > 0) throw validationFailure(issues)
 }

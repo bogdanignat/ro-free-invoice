@@ -2,6 +2,7 @@ import { isValidRomanianCui } from "../../parties/index.ts"
 import type { AnafCompany, OpenapiCompany, OpenapiSuggestion } from "../contracts/providers.ts"
 import { cityOf, compact, countyFromCarCode, countyFromName, isBucharest, postalCode, present, sectorFromLocality,
   type ProposedAddress } from "./address.ts"
+import { legalFormOf, phoneOf, type ProposedLegalForm } from "./anaf-identity.ts"
 import { normalizeCui } from "./query.ts"
 
 /**
@@ -14,6 +15,9 @@ export interface CompanyProposal {
   readonly vatRegistered: boolean
   readonly tradeRegisterNumber?: string
   readonly inactive?: boolean
+  /** ANAF only: openapi.ro states neither the legal form nor a phone. */
+  readonly legalForm?: ProposedLegalForm
+  readonly phone?: string
   readonly deregistered: boolean
   readonly address: ProposedAddress
 }
@@ -47,6 +51,8 @@ export const proposalFromAnaf = (company: AnafCompany): CompanyProposal => {
     cui: String(general.cui),
     vatRegistered: company.inregistrare_scop_Tva.scpTVA,
     tradeRegisterNumber: present(general.nrRegCom),
+    legalForm: legalFormOf(general.forma_juridica),
+    phone: phoneOf(general.telefon),
     inactive: company.stare_inactiv?.statusInactivi === true,
     deregistered: present(company.stare_inactiv?.dataRadiere) !== undefined
       || /^RADIERE\b/iu.test(present(general.stare_inregistrare) ?? ""),

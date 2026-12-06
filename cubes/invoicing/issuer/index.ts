@@ -17,7 +17,7 @@ export type { VatRegistry, VatRegistryStatus } from "./contracts/fiscal-guard.ts
 export type { BrandingNormalizer, IssuerTransaction } from "./application/ports.ts"
 export type { IssuerProfile, ConfigureIssuerInput, RawIssuerBrandingImage, RawIssuerBranding, VatChange } from "./domain/issuer.ts"
 export { resolveVatConfiguration, validateIssuer } from "./domain/validation.ts"
-export { normalizeIssuerDetails, validateIssuerForIssuance } from "./domain/issuer-details.ts"
+export { isLegalForm, LEGAL_FORMS, normalizeIssuerContact, normalizeIssuerDetails, validateIssuerForIssuance } from "./domain/issuer-details.ts"
 export { currentVatRegistration, validateVatForIssuance } from "./domain/vat-regime.ts"
 export type { VatRegistration } from "./domain/vat-regime.ts"
 export { isTaxableVatRateOn } from "./domain/vat-catalogue.ts"

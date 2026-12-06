@@ -18,6 +18,9 @@ const issuer: Issuer = {
   iban: "RO49AAAA1B31007593840000",
   bankName: "Banca Test",
   socialCapital: "200.00",
+  phone: "+40 722 000 000",
+  email: "contact@firma.ro",
+  web: "https://firma.ro",
   defaultCurrency: "RON",
   defaultPaymentTermDays: 30,
   vatConfigurations: [],
@@ -73,10 +76,12 @@ void test("VAT choice — dates the change today", () => {
   })
 })
 
-void test("legal form — only the two forms the profile accepts survive the select", () => {
+void test("legal form — only the forms the profile accepts survive the select", () => {
   assert.equal(legalFormValue("srl"), "srl")
   assert.equal(legalFormValue("pfa"), "pfa")
-  assert.equal(legalFormValue("sa"), "")
+  assert.equal(legalFormValue("sa"), "sa")
+  assert.equal(legalFormValue("other"), "other")
+  assert.equal(legalFormValue("llc"), "")
   assert.equal(legalFormValue(""), "")
 })
 

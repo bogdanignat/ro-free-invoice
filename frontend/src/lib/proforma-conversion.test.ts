@@ -13,7 +13,7 @@ const proforma: Proforma = {
   issuer: {
     name: "RFI Software SRL", fiscalIdentifier: "12345674", legalForm: "srl",
     tradeRegistryNumber: "J40/1234/2020", iban: "RO49AAAA1B31007593840000", bankName: "Banca Transilvania",
-    socialCapital: "200.00", vatRegistered: true,
+    socialCapital: "200.00", phone: "", email: "", web: "", vatRegistered: true,
     address: { countryCode: "RO", city: "București", street: "Str. Lungă 1", county: "RO-B", sector: 3 },
   },
   customer: {

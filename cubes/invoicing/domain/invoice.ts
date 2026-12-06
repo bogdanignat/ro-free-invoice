@@ -28,7 +28,7 @@ export interface IssuerBranding {
   readonly image: IssuerBrandingImage | null
 }
 
-export type LegalForm = "srl" | "pfa"
+export type LegalForm = "srl" | "sa" | "sca" | "snc" | "scs" | "pfa" | "ii" | "if" | "other"
 
 export interface IssuerCompanySnapshot extends PartySnapshot {
   readonly legalForm: LegalForm
@@ -37,6 +37,7 @@ export interface IssuerCompanySnapshot extends PartySnapshot {
   readonly iban: string
   readonly bankName: string
   readonly socialCapital: string
+  readonly phone: string; readonly email: string; readonly web: string
 }
 
 export interface IssuerSnapshot extends IssuerCompanySnapshot {

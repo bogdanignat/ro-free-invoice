@@ -16,13 +16,13 @@ const address = { countryCode: "RO", city: "Cluj-Napoca", street: "Str. Mică 1"
 const input: IssuerInput = {
   name: "Firma Test SRL", fiscalIdentifier: "12345674", address, legalForm: "srl",
   tradeRegistryNumber: "J12/1234/2020", iban: "RO49AAAA1B31007593840000", bankName: "Banca Test",
-  socialCapital: "200.00", defaultCurrency: "RON", defaultPaymentTermDays: 15,
+  socialCapital: "200.00", phone: "", email: "", web: "", defaultCurrency: "RON", defaultPaymentTermDays: 15,
   vatChange: { registered: true, effectiveFrom: "2026-09-01" }, branding: null,
 }
 const saved = {
   organizationId: "org-1", name: input.name, fiscalIdentifier: input.fiscalIdentifier, address, legalForm: "srl",
   tradeRegistryNumber: input.tradeRegistryNumber, iban: input.iban, bankName: input.bankName,
-  socialCapital: "200.00", defaultCurrency: "RON", defaultPaymentTermDays: 15,
+  socialCapital: "200.00", phone: "", email: "", web: "", defaultCurrency: "RON", defaultPaymentTermDays: 15,
   vatConfigurations: [], currentVat: null, vatPeriods: [], branding: null,
 }
 

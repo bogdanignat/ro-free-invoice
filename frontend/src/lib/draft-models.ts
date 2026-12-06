@@ -7,6 +7,7 @@
  * screens — the backend seals the same fields into a draft, a customer and an
  * issued document — so they are imported, not redefined.
  */
+import type { LegalForm } from "./issuer-legal-forms.ts"
 import type {
   Address, BuyerSnapshot, DocumentLine, ItemIdentifiers, UnitOfMeasure, VatBreakdownEntry, VatCategoryCode,
 } from "./document-snapshot.ts"
@@ -140,11 +141,14 @@ export interface Issuer {
   readonly name: string
   readonly fiscalIdentifier: string
   readonly address: Address
-  readonly legalForm: "srl" | "pfa"
+  readonly legalForm: LegalForm
   readonly tradeRegistryNumber: string
   readonly iban: string
   readonly bankName: string
   readonly socialCapital: string
+  readonly phone: string
+  readonly email: string
+  readonly web: string
   readonly defaultCurrency: string
   readonly defaultPaymentTermDays: number
   readonly vatConfigurations: ReadonlyArray<VatConfiguration>

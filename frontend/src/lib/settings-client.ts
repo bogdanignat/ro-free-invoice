@@ -1,6 +1,7 @@
 import { decodeDocumentSeries } from "./authoring-reference-decoders.ts"
 import type { BrowserTransport } from "./browser-transport.ts"
 import type { Address, DocumentSeries, DocumentType, NonVatBasis } from "./draft-models.ts"
+import type { LegalForm } from "./issuer-legal-forms.ts"
 import { decodeIssuerSaveResult, type IssuerSaveResult } from "./issuer-save-result.ts"
 import { readableWrite } from "./unreadable-answer.ts"
 
@@ -40,11 +41,14 @@ export interface IssuerInput {
   readonly name: string
   readonly fiscalIdentifier: string
   readonly address: Address
-  readonly legalForm: "srl" | "pfa"
+  readonly legalForm: LegalForm
   readonly tradeRegistryNumber: string
   readonly iban: string
   readonly bankName: string
   readonly socialCapital: string
+  readonly phone: string
+  readonly email: string
+  readonly web: string
   readonly defaultCurrency: "RON"
   readonly defaultPaymentTermDays: number
   readonly vatChange: VatChange

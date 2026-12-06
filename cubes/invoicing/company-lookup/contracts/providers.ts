@@ -12,6 +12,8 @@ export interface AnafCompany {
     readonly denumire: string
     readonly nrRegCom?: Text
     readonly stare_inregistrare?: Text
+    readonly forma_juridica?: Text
+    readonly telefon?: Text
   }
   readonly inregistrare_scop_Tva: { readonly scpTVA: boolean }
   readonly stare_inactiv?: { readonly statusInactivi?: boolean | undefined; readonly dataRadiere?: Text } | undefined

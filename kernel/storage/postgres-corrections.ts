@@ -7,7 +7,7 @@ import { correctionFrom } from "./postgres-correction-rows.ts"
 import {
   breakdownColumns, breakdownValues, lineColumns, lineValues, vatTreatment,
 } from "./postgres-document-lines.ts"
-import { issuerColumns } from "./postgres-document-parties.ts"
+import { issuerColumns, issuerContactValues } from "./postgres-document-parties.ts"
 import { sourceColumns, sourceFilter, sourceValues } from "./postgres-document-query.ts"
 import type { TransactionClient } from "./postgres-transaction.ts"
 
@@ -32,7 +32,8 @@ export const correctionsTransactionAdapter = (client: TransactionClient): Correc
       correction.reason, correction.currency,
       correction.issuer.name, correction.issuer.fiscalIdentifier, ...addressValues(correction.issuer.address),
       correction.issuer.legalForm, correction.issuer.tradeRegistryNumber, correction.issuer.iban,
-      correction.issuer.bankName, optionalMoneyValue(correction.issuer.socialCapital), booleanValue(correction.issuer.vatRegistered),
+      correction.issuer.bankName, optionalMoneyValue(correction.issuer.socialCapital),
+      ...issuerContactValues(correction.issuer), booleanValue(correction.issuer.vatRegistered),
       correction.customer.name, correction.customer.fiscalIdentifier, correction.customer.partyType,
       ...addressValues(correction.customer.address), booleanValue(correction.customer.vatRegistered),
       moneyValue(correction.totalExcludingVat), moneyValue(correction.vatTotal), moneyValue(correction.totalIncludingVat), correction.actorId, 0,

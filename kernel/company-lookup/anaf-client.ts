@@ -11,7 +11,9 @@ const MAX_WAITING = 10
 
 const Text = Schema.optional(Schema.NullOr(Schema.String))
 const Company = Schema.Struct({
-  date_generale: Schema.Struct({ cui: Schema.Number, denumire: Schema.String, nrRegCom: Text, stare_inregistrare: Text }),
+  date_generale: Schema.Struct({
+    cui: Schema.Number, denumire: Schema.String, nrRegCom: Text, stare_inregistrare: Text, forma_juridica: Text, telefon: Text,
+  }),
   inregistrare_scop_Tva: Schema.Struct({ scpTVA: Schema.Boolean }),
   stare_inactiv: Schema.optional(Schema.Struct({ statusInactivi: Schema.optional(Schema.Boolean), dataRadiere: Text })),
   adresa_sediu_social: Schema.optional(Schema.Struct({

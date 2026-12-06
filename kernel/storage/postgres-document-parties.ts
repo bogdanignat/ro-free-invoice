@@ -1,5 +1,5 @@
 import type { IssuedInvoice, Proforma } from "../../cubes/invoicing/index.ts"
-import { normalizeIssuerDetails, validateIssuerForIssuance } from "../../cubes/invoicing/issuer/index.ts"
+import { isLegalForm, normalizeIssuerDetails, validateIssuerForIssuance } from "../../cubes/invoicing/issuer/index.ts"
 import { optionalMoney } from "./postgres-money.ts"
 import { booleanInteger, nullableText, partyFrom, type Row } from "./postgres-rows.ts"
 
@@ -7,7 +7,7 @@ import { booleanInteger, nullableText, partyFrom, type Row } from "./postgres-ro
 
 export const issuerCompanyDetailsFrom = (value: Row, prefix: string, issued = true) => {
   const legalFormValue = value[`${prefix}legal_form`]
-  if (legalFormValue !== "srl" && legalFormValue !== "pfa") throw new Error("invalid stored issuer legalForm")
+  if (!isLegalForm(legalFormValue)) throw new Error("invalid stored issuer legalForm")
   const field = (name: string) => {
     const result = value[`${prefix}${name}`]
     if (typeof result !== "string") throw new Error(`invalid ${prefix}${name}`)
@@ -22,7 +22,8 @@ export const issuerCompanyDetailsFrom = (value: Row, prefix: string, issued = tr
     if (stored[name] !== normalized[name]) throw new Error(`invalid stored issuer ${name}`)
   }
   if (issued) validateIssuerForIssuance(normalized)
-  return { ...partyFrom(value, prefix), ...normalized }
+  // Contact is checked when the profile is saved; a stored value is read as it is, so old documents keep reading.
+  return { ...partyFrom(value, prefix), ...normalized, phone: field("phone"), email: field("email"), web: field("web") }
 }
 
 export const issuerCompanyFrom = (value: Row, prefix: string) => ({
@@ -60,6 +61,7 @@ export const withoutIssuerBranding = (document: IssuedInvoice | Proforma) => {
     address: structuredClone(document.issuer.address), legalForm: document.issuer.legalForm,
     tradeRegistryNumber: document.issuer.tradeRegistryNumber, iban: document.issuer.iban,
     bankName: document.issuer.bankName, socialCapital: document.issuer.socialCapital,
+    phone: document.issuer.phone, email: document.issuer.email, web: document.issuer.web,
     vatRegistered: document.issuer.vatRegistered,
   }
   return { ...document, issuer }
@@ -67,5 +69,8 @@ export const withoutIssuerBranding = (document: IssuedInvoice | Proforma) => {
 
 export const issuerColumns = (prefix = "issuer_"): ReadonlyArray<string> => [
   `${prefix}legal_form`, `${prefix}trade_registry_number`, `${prefix}iban`,
-  `${prefix}bank_name`, `${prefix}social_capital`,
+  `${prefix}bank_name`, `${prefix}social_capital`, `${prefix}phone`, `${prefix}email`, `${prefix}web`,
 ]
+
+export const issuerContactValues = (issuer: Pick<IssuedInvoice["issuer"], "phone" | "email" | "web">) =>
+  [issuer.phone, issuer.email, issuer.web]

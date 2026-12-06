@@ -191,7 +191,8 @@ void test("a database part-way through the contract is pending, not drifted", as
   await withEmpty("drift_partial", async (fixture) => {
     assert.deepEqual(await seedThrough(fixture, "invoicing/invoicing-001-baseline"), [
       "foundation/000-foundation", "customers/customers-001-baseline", "catalog/catalog-001-baseline",
-      "issuer/issuer-001-baseline", "invoicing/invoicing-001-baseline",
+      "issuer/issuer-001-baseline", "issuer/issuer-002-legal-forms", "issuer/issuer-003-contact",
+      "invoicing/invoicing-001-baseline",
     ])
     assert.deepEqual(await schemaDrift(fixture.pool), [])
     assert.ok((await planMigrations(fixture.pool)).pending.includes("payments/payments-001-baseline"))

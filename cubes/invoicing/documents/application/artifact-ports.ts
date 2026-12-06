@@ -1,5 +1,6 @@
 import type { Effect } from "effect"
 import type { DocumentPersistenceFailure, DocumentRenderingFailure } from "../contracts/failures.ts"
+import type { LegalForm } from "../../domain/invoice.ts"
 export { ArtifactConflict, DocumentNotFound, DocumentPersistenceFailure, DocumentRenderingFailure, DocumentsPermissionDenied } from "../contracts/failures.ts"
 export type { DocumentKind, DocumentsFailure } from "../contracts/failures.ts"
 export type {
@@ -32,12 +33,15 @@ export interface RenderableBuyer extends RenderableParty {
 }
 
 export interface RenderableIssuer extends RenderableParty {
-  readonly legalForm: "srl" | "pfa"
+  readonly legalForm: LegalForm
   readonly vatRegistered: boolean
   readonly tradeRegistryNumber: string
   readonly iban: string
   readonly bankName: string
   readonly socialCapital: string
+  readonly phone: string
+  readonly email: string
+  readonly web: string
   readonly branding: {
     readonly text: string | null
     readonly image: { readonly pngBase64: string; readonly width: number; readonly height: number } | null

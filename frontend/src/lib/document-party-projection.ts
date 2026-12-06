@@ -1,4 +1,5 @@
 import { orDash } from "./format.ts"
+import { capitalName, legalFormShortName } from "./issuer-legal-forms.ts"
 import { money } from "./money.ts"
 import { addressCountyName, type RomanianCounty } from "./romanian-counties.ts"
 import type { Address, BuyerSnapshot, IssuerSnapshot } from "./document-snapshot.ts"
@@ -45,16 +46,19 @@ export const issuerView = (issuer: IssuerSnapshot, counties: ReadonlyArray<Roman
   heading: "Furnizor",
   name: issuer.name,
   details: [
-    `Formă juridică ${issuer.legalForm.toUpperCase()}`,
+    legalFormShortName(issuer.legalForm) === "" ? undefined : `Formă juridică ${legalFormShortName(issuer.legalForm)}`,
     issuer.fiscalIdentifier === "" ? undefined : `CUI / CIF ${issuer.fiscalIdentifier}`,
     issuer.vatRegistered && issuer.fiscalIdentifier !== ""
       ? `Cod TVA RO${issuer.fiscalIdentifier}`
       : vatNote(issuer.vatRegistered),
     issuer.tradeRegistryNumber === "" ? undefined : `Nr. Reg. Com. ${issuer.tradeRegistryNumber}`,
-    issuer.socialCapital === "" ? undefined : `Capital social ${money(issuer.socialCapital, "RON")}`,
+    issuer.socialCapital === "" ? undefined : `${capitalName(issuer.legalForm)} ${money(issuer.socialCapital, "RON")}`,
     issuer.iban === "" ? undefined : `IBAN ${issuer.iban}`,
     issuer.bankName === "" ? undefined : `Bancă ${issuer.bankName}`,
     addressLine(issuer.address, counties),
+    issuer.phone === "" ? undefined : `Tel. ${issuer.phone}`,
+    issuer.email === "" ? undefined : `Email ${issuer.email}`,
+    issuer.web === "" ? undefined : `Web ${issuer.web}`,
   ].filter((detail): detail is string => detail !== undefined),
 })
 

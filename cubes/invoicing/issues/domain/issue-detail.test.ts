@@ -23,6 +23,7 @@ const partyCalls = {
   county_invalid: partyIssue.countyInvalid(), sector_invalid: partyIssue.sectorInvalid(), sector_not_allowed: partyIssue.sectorNotAllowed(),
   party_type_invalid: partyIssue.partyTypeInvalid(), individual_vat_registered: partyIssue.individualVatRegistered(),
   legal_form_invalid: partyIssue.legalFormInvalid(), trade_registry_invalid: partyIssue.tradeRegistryInvalid(),
+  issuer_phone_invalid: partyIssue.phoneInvalid(), issuer_email_invalid: partyIssue.emailInvalid(), issuer_web_invalid: partyIssue.webInvalid(),
   bank_name_invalid: partyIssue.bankNameInvalid(), social_capital_invalid: partyIssue.socialCapitalInvalid(), iban_invalid: partyIssue.ibanInvalid(),
   iban_checksum: partyIssue.ibanChecksum(), not_canonical: partyIssue.notCanonical("iban"), required_for_issuance: partyIssue.requiredForIssuance("iban"),
   social_capital_required: partyIssue.socialCapitalRequired(), branding_empty: partyIssue.brandingEmpty(),

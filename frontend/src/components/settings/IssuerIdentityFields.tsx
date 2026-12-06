@@ -11,6 +11,7 @@ import { ISSUER_FORM, type RegistryFieldAria } from "../../lib/registry-fields.t
 import { FISCAL_IDENTIFIER_MAX_LENGTH, type IssuerField } from "../../lib/issuer-payload.ts"
 import { BANK_NAME_MAX_CODE_POINTS, SOCIAL_CAPITAL_MAX_LENGTH, TRADE_REGISTRY_MAX_LENGTH } from "../../lib/issuer-legal.ts"
 import { romanianCuiPattern } from "../../lib/vat-defaults.ts"
+import { capitalHint, capitalLabel, LEGAL_FORM_OPTIONS, tradeRegistryHint } from "../../lib/issuer-legal-forms.ts"
 import { legalFormValue } from "../../lib/issuer-form.ts"
 import type { IssuerSettingsForm } from "../../lib/issuer-form.ts"
 import { issuerFill } from "../../lib/company-proposal-fill.ts"
@@ -47,28 +48,27 @@ export const IssuerIdentityFields = (props: IssuerIdentityFieldsProps) => {
         onChange={(event) => { props.onIdentifierChange(event.currentTarget.value); lookup.typeCui(event.currentTarget.value) }} />
       <FieldIssue issue={issue} field="fiscalIdentifier" form={ISSUER_FORM} />
     </Field>
-    <CompanyProposalCard lookup={lookup} vat="informative" disabled={disabled}
+    <CompanyProposalCard lookup={lookup} vat="informative" issuerIdentity disabled={disabled}
       onApply={(proposal) => { props.onChange(issuerFill(form, proposal)) }} />
     <Hint className="col-span-full">CUI-ul este salvat numeric; prefixul RO introdus este eliminat fără a modifica regimul TVA. Cifra de control este verificată la salvare.</Hint>
     <Field label="Formă juridică" required>
       <Select required disabled={disabled} value={form.legalForm} {...aria("legalForm")}
         onChange={(event) => { props.onChange({ legalForm: legalFormValue(event.currentTarget.value) }) }}>
         <option value="" disabled>Selectează forma juridică</option>
-        <option value="srl">SRL</option>
-        <option value="pfa">PFA</option>
+        {LEGAL_FORM_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </Select>
       <FieldIssue issue={issue} field="legalForm" form={ISSUER_FORM} />
     </Field>
     <Field label="Nr. Registrul Comerțului" optional>
       <Input disabled={disabled} value={form.tradeRegistryNumber} {...aria("tradeRegistryNumber")}
         maxLength={TRADE_REGISTRY_MAX_LENGTH} placeholder="J2022000067070"
-        title="Necesar la emitere: J40/1234/2020 sau J urmat de 13 cifre"
+        title={tradeRegistryHint(form.legalForm)}
         onChange={(event) => { props.onChange({ tradeRegistryNumber: event.currentTarget.value }) }} />
       <FieldIssue issue={issue} field="tradeRegistryNumber" form={ISSUER_FORM} />
     </Field>
-    <Field label="Capital social (RON)" optional>
+    <Field label={capitalLabel(form.legalForm)} optional>
       <Input disabled={disabled} value={form.socialCapital} {...aria("socialCapital")} inputMode="decimal"
-        maxLength={SOCIAL_CAPITAL_MAX_LENGTH} placeholder="200.00" title="Necesar la emitere pentru SRL"
+        maxLength={SOCIAL_CAPITAL_MAX_LENGTH} placeholder="200.00" title={capitalHint(form.legalForm)}
         onChange={(event) => { props.onChange({ socialCapital: event.currentTarget.value }) }} />
       <FieldIssue issue={issue} field="socialCapital" form={ISSUER_FORM} />
     </Field>
