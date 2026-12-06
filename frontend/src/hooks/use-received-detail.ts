@@ -19,10 +19,12 @@ export interface ReceivedDetailModel {
   readonly isPending: boolean
   readonly error: Error | undefined
   readonly retry: (() => void) | undefined
+  /** Only for a read invoice: ANAF's PDF, as the SPV shows it. */
+  readonly pdf: DocumentDownloadAction | undefined
   readonly archive: DocumentDownloadAction
 }
 
-/** One received invoice and „Descarcă ZIP”, ANAF's archive as it came; no model with the plugin off. */
+/** One received invoice, „Descarcă PDF” (read ones) and „Descarcă ZIP”, ANAF's archive as it came; no model with the plugin off. */
 export const useReceivedDetail = (id: string): ReceivedDetailModel | undefined => {
   const auth = useAuth()
   const enabled = pluginActive(auth, "efactura")
@@ -36,6 +38,13 @@ export const useReceivedDetail = (id: string): ReceivedDetailModel | undefined =
     request: () => efacturaReceived.archive(id),
     filename: detail === undefined ? undefined : `efactura-primita-${detail.messageId}.zip`,
   })
+  const pdf = useDocumentDownload({
+    key: "pdf",
+    label: "Descarcă PDF",
+    pendingLabel: "Se descarcă…",
+    request: () => efacturaReceived.pdf(id),
+    filename: detail === undefined ? undefined : `efactura-primita-${detail.messageId}.pdf`,
+  })
   if (!enabled) return undefined
   return {
     view: detail?.readable === true ? projectReceivedDocument(detail) : undefined,
@@ -44,6 +53,7 @@ export const useReceivedDetail = (id: string): ReceivedDetailModel | undefined =
     isPending: query.isPending,
     error: efacturaFailure(query.error),
     retry: retryAction(query.error, () => { void query.refetch() }),
+    pdf: detail?.readable === true ? pdf : undefined,
     archive,
   }
 }

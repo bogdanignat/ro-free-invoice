@@ -64,3 +64,4 @@ export const EFacturaReceivedDetail = Schema.Union(
   Unreadable,
 )
 export const EFacturaReceivedArchive = HttpApiSchema.Uint8Array({ contentType: "application/zip" })
+export const EFacturaReceivedPdf = HttpApiSchema.Uint8Array({ contentType: "application/pdf" })

@@ -45,6 +45,11 @@ export const anafApi = (environment: AnafEnvironment) => {
   const base = ANAF_API_BASES[environment]
   return {
     validate: (standard: "FACT1" | "FCN") => `${VALIDATION_BASE}/validare/${standard}`,
+    /**
+     * ANAF's public XML to PDF service, as the SPV prints it: no token, the same host in both environments. The
+     * `DA` segment skips validation (a received invoice already passed ANAF's).
+     */
+    transform: (standard: "FACT1" | "FCN") => `${VALIDATION_BASE}/transformare/${standard}/DA`,
     upload: (standard: "UBL" | "CN", cif: string) => `${base}/upload?${query({ standard, cif })}`,
     /** A document for a private person (B2C): same query, same answer as `upload`. */
     uploadB2c: (standard: "UBL" | "CN", cif: string) => `${base}/uploadb2c?${query({ standard, cif })}`,

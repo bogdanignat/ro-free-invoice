@@ -79,6 +79,8 @@ const failureMessages: Readonly<Record<string, string>> = {
   payment_already_reversed: "Plata a fost deja anulată.",
   // A second full storno of the same invoice (cubes/invoicing/corrections/application/corrections.ts:37).
   invoice_already_corrected: "Factura are deja un document storno integral.",
+  // The PDF of a received invoice whose ZIP could not be read (kernel/api/handlers-efactura-received.ts).
+  efactura_received_unreadable: "Factura nu a putut fi citită, deci nu are PDF. Poți descărca arhiva ZIP.",
   // The company-lookup plugin's conflicts (cubes/invoicing/company-lookup/application/company-lookup.ts,
   // kernel/storage/postgres-company-lookup.ts): no provider on, a provider without name search,
   // and a key the server cannot encrypt because it has no master key.

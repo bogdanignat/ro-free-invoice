@@ -14,6 +14,7 @@ export const efacturaOperationNames = [
   "downloadEFacturaResponse", "downloadEFacturaSubmissionXml",
   "listEFacturaCandidates", "linkEFacturaSubmission", "resubmitEFacturaSubmission",
   "requestEFacturaReceivedFetch", "getEFacturaReceivedStatus", "listEFacturaReceived", "getEFacturaReceived", "downloadEFacturaReceivedArchive",
+  "downloadEFacturaReceivedPdf",
 ] as const
 
 /** Adds every e-Factura route to the invoicing group: the XML, the connection, the submissions and their reconciliation, the received invoices. */

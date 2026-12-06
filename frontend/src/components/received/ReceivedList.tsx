@@ -13,11 +13,12 @@ export const ReceivedList = ({ list }: { readonly list: ReceivedInvoicesModel })
   }
   return <Card aria-labelledby="received-list-title">
     <SectionHeading id="received-list-title" title="Preluate din SPV" aside={<Count>{list.rows.length}</Count>}
-      description="Cele mai noi în SPV mai întâi. O factură necitită are motivul în listă și arhiva ZIP în detaliu." />
+      description="Cele mai noi în SPV mai întâi. O factură citită se descarcă și ca PDF; una necitită are motivul în listă și arhiva ZIP în detaliu." />
     {list.error === undefined ? null : <ErrorAlert error={list.error} onRetry={list.retry} />}
+    {list.pdf.failure === undefined ? null : <ErrorAlert error={list.pdf.failure} />}
     {list.rows.length === 0
       ? <EmptyState>Nu există încă facturi primite preluate din SPV.</EmptyState>
-      : <ReceivedTable rows={list.rows} />}
+      : <ReceivedTable rows={list.rows} pdf={list.pdf} />}
     <LoadMore visible={list.hasMore} pending={list.loadingMore} onClick={list.loadMore} />
   </Card>
 }

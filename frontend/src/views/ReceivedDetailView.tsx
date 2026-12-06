@@ -23,12 +23,13 @@ export const ReceivedDetailView = ({ id }: { readonly id: string }) => {
   const model = useReceivedDetail(id)
   return <PrivateScreen shell={shell}>
     <Page title="Factură primită" eyebrow="e-Factura"
-      actions={model?.loaded === true ? <DocumentDownloads actions={[model.archive]} /> : undefined}>
+      actions={model?.loaded === true ? <DocumentDownloads actions={model.pdf === undefined ? [model.archive] : [model.pdf, model.archive]} /> : undefined}>
       <p className="mb-4 text-[.85rem]"><AppLink href="/received">← Înapoi la facturile primite</AppLink></p>
       {model === undefined
         ? <SetupNote>Această instalare nu are pornit pluginul e-Factura.</SetupNote>
         : <>
-          {model.archive.error === null ? null : <ErrorAlert error={model.archive.error} />}
+          {[model.pdf, model.archive].map((action) => action === undefined || action.error === null
+            ? null : <ErrorAlert key={action.key} error={action.error} />)}
           <ReceivedBody model={model} />
         </>}
     </Page>

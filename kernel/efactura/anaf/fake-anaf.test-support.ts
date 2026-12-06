@@ -10,7 +10,7 @@ import type { Transport } from "../../outbound/send.ts"
  * `https://logincert.anaf.ro` and the public validator on
  * `https://webservicesp.anaf.ro` to this listener and refuses every other
  * host, so no test can reach ANAF or anything else on the network. As on ANAF,
- * `validare` answers only on the public host, without a token; under
+ * `validare` and `transformare` answer only on the public host, without a token; under
  * `api.anaf.ro` it is a 404. `uploadb2c` is the `upload` operation, with the
  * same scenarios; the recorded path tells the two routes apart.
  *
@@ -26,7 +26,7 @@ import type { Transport } from "../../outbound/send.ts"
  * filter, never under `filtru=T`), and `descarcare` of their id answers their
  * ZIP. A filtered list with nothing in it answers ANAF's "Nu exista mesaje".
  */
-export type FakeOperation = "token" | "revoke" | "validare" | "upload" | "stareMesaj" | "lista" | "descarcare"
+export type FakeOperation = "token" | "revoke" | "validare" | "transformare" | "upload" | "stareMesaj" | "lista" | "descarcare"
 export type FakeScenario =
   | "normal" | "error_in_200" | "rate_limited" | "timeout_after_send" | "redirect" | "oversized" | "dtd"
   | "unauthorized" | "server_error" | "malformed" | "rejected" | "too_old"
@@ -64,6 +64,7 @@ export interface FakeAnaf {
 }
 
 export const FAKE_ZIP = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00, 0x08, 0x00, 0x61, 0x6e, 0x61, 0x66])
+export const FAKE_PDF = Buffer.from("%PDF-1.4\nfake anaf pdf\n%%EOF\n")
 export const FAKE_RETRY_AFTER = "7"
 /** ANAF TEST's own refusal of a `startTime` past 60 days (`docs/EFACTURA.md`), the list's answer under `too_old`. */
 export const FAKE_TOO_OLD = "startTime = 14-08-2026 14:32:33 nu poate fi mai vechi de 60 de zile fata de momentul requestului = 23-10-2026 14:32:34"
@@ -74,7 +75,10 @@ const ANAF_ORIGINS = new Set(["https://api.anaf.ro", "https://logincert.anaf.ro"
 const ORIGIN_HEADER = "x-fake-anaf-origin"
 
 const operationOf = (origin: string, pathname: string): FakeOperation | "unknown" => {
-  if (origin === PUBLIC_ORIGIN) return /^\/prod\/FCTEL\/rest\/validare\/(?:FACT1|FCN)$/u.test(pathname) ? "validare" : "unknown"
+  if (origin === PUBLIC_ORIGIN) {
+    if (/^\/prod\/FCTEL\/rest\/validare\/(?:FACT1|FCN)$/u.test(pathname)) return "validare"
+    return /^\/prod\/FCTEL\/rest\/transformare\/(?:FACT1|FCN)\/DA$/u.test(pathname) ? "transformare" : "unknown"
+  }
   if (pathname === "/anaf-oauth2/v1/token") return "token"
   if (pathname === "/anaf-oauth2/v1/revoke") return "revoke"
   const operation = /^\/(?:test|prod)\/FCTEL\/rest\/(upload|uploadb2c|stareMesaj|listaMesajePaginatieFactura|descarcare)$/u.exec(pathname)?.[1]
@@ -112,6 +116,7 @@ export const startFakeAnaf = async (): Promise<FakeAnaf> => {
       }
       case "revoke": return [200, "text/plain", ""]
       case "validare": return json({ stare: "ok", trace_id: "fake-trace" })
+      case "transformare": return [200, "application/pdf", FAKE_PDF]
       case "upload": {
         uploads += 1
         return text(xml(`ExecutionStatus="0" index_incarcare="${String(5_000_000_000 + uploads)}"`))
@@ -147,6 +152,7 @@ export const startFakeAnaf = async (): Promise<FakeAnaf> => {
       case "token": return json({ error: "invalid_grant", error_description: "fake" }, 400)
       case "revoke": return json({ error: "invalid_token" }, 400)
       case "validare": return json({ stare: "nok", Messages: [{ message: "E: [BR-RO-010] fake" }], trace_id: "fake-trace" })
+      case "transformare": return json({ stare: "nok", Messages: [{ message: "E: fake" }] })
       case "upload": return text(xml(`ExecutionStatus="1"`, `<Errors errorMessage="Fisierul transmis nu este valid."/>`))
       case "stareMesaj": return text(xml("", `<Errors errorMessage="Nu aveti dreptul de inteorgare pentru id_incarcare= 1"/>`))
       case "lista": return json({ eroare: "Nu aveti drept in SPV pentru CIF=12345674", titlu: "Lista Mesaje" })
@@ -160,7 +166,7 @@ export const startFakeAnaf = async (): Promise<FakeAnaf> => {
     const operation = operationOf(origin, url.pathname)
     calls.push({ operation, origin, method: request.method ?? "", path: `${url.pathname}${url.search}`, authorization: request.headers.authorization, body })
     if (operation === "unknown") return response.writeHead(404).end()
-    const needsToken = operation !== "token" && operation !== "revoke" && operation !== "validare"
+    const needsToken = operation !== "token" && operation !== "revoke" && operation !== "validare" && operation !== "transformare"
     if (needsToken && !/^Bearer access-\d+$/u.test(request.headers.authorization ?? "")) return response.writeHead(401).end()
     const scenario = scenarios.get(operation) ?? "normal"
     if (scenario === "timeout_after_send") {
