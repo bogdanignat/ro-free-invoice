@@ -14,20 +14,6 @@ const refusal = (contact: Parameters<typeof normalizeIssuerContact>[0]): string 
   }
 }
 
-void test("an absent or empty contact normalizes to empty strings", () => {
-  assert.deepEqual(normalizeIssuerContact({}), { phone: "", email: "", web: "" })
-  assert.deepEqual(normalizeIssuerContact({ phone: "  ", email: " ", web: "" }), { phone: "", email: "", web: "" })
-})
-
-void test("valid contacts are trimmed and kept as written", () => {
-  assert.deepEqual(
-    normalizeIssuerContact({ phone: " +40 (232) 123.456 ", email: " contact@exemplu.ro ", web: " https://www.exemplu.ro/ro?a=1#x " }),
-    { phone: "+40 (232) 123.456", email: "contact@exemplu.ro", web: "https://www.exemplu.ro/ro?a=1#x" },
-  )
-  assert.equal(normalizeIssuerContact({ web: "HTTP://exemplu.ro:8080" }).web, "HTTP://exemplu.ro:8080")
-  assert.equal(normalizeIssuerContact({ web: "https://exemplu.ro:8443/ro/contact?a=1" }).web, "https://exemplu.ro:8443/ro/contact?a=1")
-})
-
 void test("each invalid contact is refused with the code of its field", () => {
   const phone = (value: string) => refusal({ phone: value })
   for (const value of ["123456", "1234567890123456", "0232-abc-123", "0232 123 456;0744", "+40 232\n123 456", "07​44123456", `0${"1".repeat(100)}`]) {

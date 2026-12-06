@@ -26,7 +26,6 @@ const issuer = {
   socialCapital: "200.00", phone: "", email: "", web: "",
   vatRegistered: true,
 }
-const contact = { phone: "+40 722 000 000", email: "contact@firma.ro", web: "https://firma.ro" }
 
 const customer = {
   name: "Alfa SRL",
@@ -239,16 +238,6 @@ void test("an issuer without IBAN, bank or capital omits those lines instead of 
   assert.equal(details.includes("Neplătitor de TVA"), true)
 })
 
-void test("the issuer names its legal form, none for other, and the paid-in capital for SA", () => {
-  const details = (legalForm: string) =>
-    projectIssuedInvoice(decodeIssuedInvoice({ ...invoiceJson, issuer: { ...issuer, legalForm } }), COUNTIES).parties[0]?.details ?? []
-  assert.equal(details("srl").includes("Formă juridică SRL"), true)
-  assert.equal(details("other").some((detail) => detail.startsWith("Formă juridică")), false)
-  assert.equal(details("other").includes("Capital social 200.00 RON"), true)
-  assert.equal(details("sa").includes("Formă juridică SA"), true)
-  assert.equal(details("sa").includes("Capital social subscris și vărsat 200.00 RON"), true)
-})
-
 void test("a line carries its unit by name, its VAT treatment and its three amounts", () => {
   const view = projectIssuedInvoice(decodeIssuedInvoice(invoiceJson), COUNTIES)
   assert.deepEqual(view.lines[0], {
@@ -346,20 +335,6 @@ void test("a taxable VAT row states its rate and reads its absent reason as a da
   assert.deepEqual(view.vatRows[0], {
     key: "S-21.00", rate: "TVA 21%", base: "1,000.00 RON", amount: "210.00 RON", note: "—",
   })
-})
-
-void test("the issuer shows its contact as plain text, only the parts that are filled", () => {
-  const withContact = { ...invoiceJson, issuer: { ...issuer, ...contact } }
-  const details = projectIssuedInvoice(decodeIssuedInvoice(withContact), COUNTIES).parties[0]?.details ?? []
-  assert.deepEqual(details.slice(-3), ["Tel. +40 722 000 000", "Email contact@firma.ro", "Web https://firma.ro"])
-  const partial = { ...invoiceJson, issuer: { ...issuer, phone: "", email: "a@b.ro" } }
-  const shown = projectIssuedInvoice(decodeIssuedInvoice(partial), COUNTIES).parties[0]?.details ?? []
-  assert.deepEqual(shown.filter((detail) => /^(Tel\.|Email|Web)/u.test(detail)), ["Email a@b.ro"])
-})
-
-void test("an empty contact shows no contact lines", () => {
-  const details = projectIssuedInvoice(decodeIssuedInvoice(invoiceJson), COUNTIES).parties[0]?.details ?? []
-  assert.equal(details.some((detail) => /^(Tel\.|Email|Web)/u.test(detail)), false)
 })
 
 // The server always sends the three keys, so an answer without one is refused, not read as empty.

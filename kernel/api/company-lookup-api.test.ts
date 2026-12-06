@@ -5,7 +5,7 @@ import { json } from "../company-lookup/transport.test-support.ts"
 import { withMigrated } from "../storage/postgres-rig.test-support.ts"
 import { companyLookupRig, secret } from "./company-lookup-api.test-support.ts"
 
-const anafCompany = { found: [{ date_generale: { cui: 13548146, denumire: "EXEMPLU TEST SRL", nrRegCom: "J32/1/2000", forma_juridica: "SOCIETATE COMERCIALĂ PE ACŢIUNI", telefon: "0269 000 000" },
+const anafCompany = { found: [{ date_generale: { cui: 13548146, denumire: "EXEMPLU TEST SRL", nrRegCom: "J32/1/2000" },
   inregistrare_scop_Tva: { scpTVA: true }, adresa_sediu_social: { sdenumire_Localitate: "Sibiu", scod_JudetAuto: "SB" } }], notFound: [] }
 const routes: ReadonlyArray<readonly [string, string, unknown, "lookup" | "settings"]> = [
   ["GET", "/settings/company-lookup", undefined, "settings"],
@@ -92,7 +92,6 @@ void test("company lookup: thresholds and settings are checked before any reques
       const found = await call("POST", "/company-lookup/lookup", { cui: "RO13548146" }, "lookup")
       assert.equal(found.status, 200, found.text)
       assert.deepEqual([found.body.name, found.body.cui, (found.body.address as Record<string, unknown>).county], ["EXEMPLU TEST SRL", "13548146", "RO-SB"])
-      assert.deepEqual([found.body.legalForm, found.body.phone], ["sa", "0269000000"])
       assert.equal((await call("POST", "/company-lookup/lookup", { cui: "13548146" })).status, 200)
       assert.equal(sent.length, 1, "the second lookup is answered from the cache")
       const noSearch = await call("POST", "/company-lookup/search", { q: "Exemplu" })

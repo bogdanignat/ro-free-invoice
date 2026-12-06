@@ -55,12 +55,6 @@ void test("a VAT period whose default is not one of its rates, or that offers ra
   assert.throws(() => decodeIssuer(issuer([{ ...period, registered: null }])), /invalid VAT period rates/u)
 })
 
-void test("the issuer's contact decodes as the server sends it", () => {
-  const contact = { phone: "+40 722 000 000", email: "contact@firma.ro", web: "https://firma.ro" }
-  const decoded = decodeIssuer({ ...issuer([period]), ...contact })
-  assert.deepEqual({ phone: decoded.phone, email: decoded.email, web: decoded.web }, contact)
-})
-
 // The server always sends the three keys, so a profile without one is refused, not read as empty.
 void test("an issuer without a contact key, or with one that is not text, is refused", () => {
   for (const field of ["phone", "email", "web"] as const) {

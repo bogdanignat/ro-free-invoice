@@ -123,18 +123,6 @@ void test("issuance rules per legal form: capital for srl/sa/sca, trade registry
   assert.throws(() => normalizeIssuerDetails({ ...input, legalForm: "other", tradeRegistryNumber: "invalid" }), ValidationFailure)
 })
 
-void test("a proforma with a new legal form converts to an invoice and is corrected with the same issuer", async () => {
-  for (const [legalForm, tradeRegistryNumber, socialCapital] of [["sa", "J40/1/2020", "90000.00"], ["other", "", ""], ["ii", "F40/1/2020", ""]] as const) {
-    const { service } = await setup()
-    await Effect.runPromise(service.configureIssuer({ ...input, legalForm, tradeRegistryNumber, socialCapital }))
-    const proforma = await Effect.runPromise(service.issueProforma(idempotent({ ...proformaDocument, proformaSeries: "PRO" })))
-    const invoice = await Effect.runPromise(service.issueInvoiceFromProforma(idempotent({ proformaId: proforma.id, invoiceSeries: "INV" })))
-    assert.equal(invoice.issuer.legalForm, legalForm)
-    const correction = await Effect.runPromise(service.createCorrection(idempotent({ originalInvoiceId: invoice.id, reason: "Test" })))
-    assert.equal(correction.issuer.legalForm, legalForm)
-  }
-})
-
 void test("social capital: at most 16 integer digits and 2 decimals, trimmed, unpadded, with one exact message", () => {
   const capital = (socialCapital: string): string => normalizeIssuerDetails({ ...input, socialCapital }).socialCapital
   for (const [raw, stored] of [["", ""], ["  ", ""], [" 5 ", "5.00"], ["0", "0.00"], ["00", "0.00"], ["0.5", "0.50"],

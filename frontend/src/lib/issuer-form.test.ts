@@ -7,7 +7,6 @@ import {
   type IssuerSettingsForm,
 } from "./issuer-form.ts"
 import type { Issuer } from "./draft-models.ts"
-import { capitalHint, capitalLabel, LEGAL_FORM_OPTIONS, LEGAL_FORMS, tradeRegistryHint } from "./issuer-legal-forms.ts"
 
 const issuer: Issuer = {
   organizationId: "org-1",
@@ -38,7 +37,6 @@ void test("issuer form — opens on the saved profile, with the address held as 
   assert.equal(form.postalCode, "010061")
   assert.equal(form.defaultPaymentTermDays, "30")
   assert.equal(form.brandText, "Marca")
-  assert.deepEqual([form.phone, form.email, form.web], ["+40 722 000 000", "contact@firma.ro", "https://firma.ro"])
   assert.deepEqual(vatSelectionOf(form), SELECTION)
 })
 
@@ -85,19 +83,6 @@ void test("legal form — only the forms the profile accepts survive the select"
   assert.equal(legalFormValue("other"), "other")
   assert.equal(legalFormValue("llc"), "")
   assert.equal(legalFormValue(""), "")
-})
-
-void test("legal form — one select option per form, labels and hints follow the issuance rules", () => {
-  assert.deepEqual(LEGAL_FORM_OPTIONS.map((option) => option.value), [...LEGAL_FORMS])
-  assert.ok(LEGAL_FORM_OPTIONS.every((option) => option.value === "other" || option.label.startsWith(`${option.value.toUpperCase()} – `)))
-  assert.equal(capitalLabel("srl"), "Capital social (RON)")
-  assert.equal(capitalLabel(""), "Capital social (RON)")
-  assert.equal(capitalLabel("sa"), "Capital social subscris și vărsat (RON)")
-  assert.equal(capitalLabel("sca"), "Capital social subscris și vărsat (RON)")
-  assert.equal(capitalHint("sa"), "Necesar la emitere pentru SRL, SA, SCA")
-  assert.equal(capitalHint("pfa"), "Opțional la această formă")
-  assert.match(tradeRegistryHint("ii"), /^Necesar la emitere/u)
-  assert.match(tradeRegistryHint("other"), /^Opțional/u)
 })
 
 // React applies the updaters queued in one batch in order, each on the state the

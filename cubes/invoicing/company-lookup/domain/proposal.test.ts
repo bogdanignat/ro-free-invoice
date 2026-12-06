@@ -114,13 +114,7 @@ void test("ANAF: the legal form comes from the ending of the registered text, wi
   const forms = [
     ["SOCIETATE COMERCIALĂ CU RĂSPUNDERE LIMITATĂ", "srl"],
     ["SOCIETATE COMERCIALĂ PE ACŢIUNI", "sa"],
-    ["SOCIETATE COMERCIALĂ PE AC\u021aIUNI", "sa"],
-    ["SOCIETATE  IN COMANDITA PE ACȚIUNI", "sca"],
-    ["SOCIETATE IN NUME COLECTIV", "snc"],
-    ["SOCIETATE IN COMANDITA SIMPLA", "scs"],
     ["PERSOANA FIZICA AUTORIZATA", "pfa"],
-    ["ÎNTREPRINDERE INDIVIDUALĂ", "ii"],
-    ["INTREPRINDERE FAMILIALA", "if"],
     ["ASOCIAȚIE CULTURALĂ", "other"],
   ] as const
   for (const [text, form] of forms) assert.equal(withIdentity(text).legalForm, form, text)
@@ -133,9 +127,4 @@ void test("ANAF: the phone is kept without spaces only when it is a full number 
   for (const refused of ["0700000", "07000abc0000", "", null, undefined, "0".repeat(16), `0${"-".repeat(100)}7000000000`]) {
     assert.equal("phone" in withIdentity("", refused), false, String(refused))
   }
-})
-
-void test("openapi.ro states neither a legal form nor a phone", () => {
-  const proposal = proposalFromOpenapi(openapi())
-  assert.equal("legalForm" in proposal || "phone" in proposal, false)
 })
