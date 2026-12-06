@@ -2,6 +2,7 @@ import { HttpApiSchema } from "@effect/platform"
 import { Schema } from "effect"
 
 import type { ProviderFailureReason } from "../../cubes/invoicing/company-lookup/index.ts"
+import { LEGAL_FORMS } from "../../cubes/invoicing/issuer/index.ts"
 import { bodyObject, bounded, InputText, optional, optionalString } from "./schema-primitives.ts"
 
 const Provider = Schema.Literal("none", "anaf", "openapi")
@@ -29,6 +30,7 @@ const ProposedAddress = Schema.Struct({
 })
 export const CompanyProposal = Schema.Struct({
   name: Schema.String, cui: Schema.String, vatRegistered: Schema.Boolean, tradeRegisterNumber: optionalString,
+  legalForm: optional(Schema.Literal(...LEGAL_FORMS)), phone: optionalString,
   inactive: optional(Schema.Boolean), deregistered: Schema.Boolean, address: ProposedAddress,
 })
 export const CompanySuggestions = Schema.Struct({

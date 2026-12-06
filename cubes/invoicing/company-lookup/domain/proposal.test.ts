@@ -106,3 +106,36 @@ void test("openapi.ro search: suggestions keep a lookupable CUI and a name", () 
     { cui: "1235", name: "ALT EXEMPLU SRL" },
   ])
 })
+
+const withIdentity = (forma_juridica: string | null | undefined, telefon?: string | null) =>
+  proposalFromAnaf(anaf({ date_generale: { cui: 12345674, denumire: "EXEMPLU TEST", forma_juridica, telefon } }))
+
+void test("ANAF: the legal form comes from the ending of the registered text, without diacritics", () => {
+  const forms = [
+    ["SOCIETATE COMERCIALĂ CU RĂSPUNDERE LIMITATĂ", "srl"],
+    ["SOCIETATE COMERCIALĂ PE ACŢIUNI", "sa"],
+    ["SOCIETATE COMERCIALĂ PE AC\u021aIUNI", "sa"],
+    ["SOCIETATE  IN COMANDITA PE ACȚIUNI", "sca"],
+    ["SOCIETATE IN NUME COLECTIV", "snc"],
+    ["SOCIETATE IN COMANDITA SIMPLA", "scs"],
+    ["PERSOANA FIZICA AUTORIZATA", "pfa"],
+    ["ÎNTREPRINDERE INDIVIDUALĂ", "ii"],
+    ["INTREPRINDERE FAMILIALA", "if"],
+    ["ASOCIAȚIE CULTURALĂ", "other"],
+  ] as const
+  for (const [text, form] of forms) assert.equal(withIdentity(text).legalForm, form, text)
+  for (const blank of ["", "  ", null, undefined]) assert.equal("legalForm" in withIdentity(blank), false)
+})
+
+void test("ANAF: the phone is kept without spaces only when it is a full number the issuer accepts", () => {
+  assert.equal(withIdentity("", "0700 000 000").phone, "0700000000")
+  assert.equal(withIdentity("", "+40700000000").phone, "+40700000000")
+  for (const refused of ["0700000", "07000abc0000", "", null, undefined, "0".repeat(16), `0${"-".repeat(100)}7000000000`]) {
+    assert.equal("phone" in withIdentity("", refused), false, String(refused))
+  }
+})
+
+void test("openapi.ro states neither a legal form nor a phone", () => {
+  const proposal = proposalFromOpenapi(openapi())
+  assert.equal("legalForm" in proposal || "phone" in proposal, false)
+})

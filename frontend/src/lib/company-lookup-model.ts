@@ -1,3 +1,4 @@
+import { isLegalForm, type LegalForm } from "./issuer-legal-forms.ts"
 import { array, boolean, integer, object, optionalInteger, optionalText, text } from "./model-decoder.ts"
 import type { LookupProvider } from "./company-lookup-settings.ts"
 
@@ -29,6 +30,9 @@ export interface CompanyProposal {
   readonly cui: string
   readonly vatRegistered: boolean
   readonly tradeRegisterNumber?: string
+  /** ANAF only, and only for the issuer: customers and one-time buyers have neither. */
+  readonly legalForm?: LegalForm
+  readonly phone?: string
   readonly inactive?: boolean
   readonly deregistered: boolean
   readonly address: ProposedAddress
@@ -70,6 +74,12 @@ const decodeAddress = (input: unknown): ProposedAddress => {
   })
 }
 
+const decodeLegalForm = (input: unknown): LegalForm | undefined => {
+  if (input === undefined) return undefined
+  if (!isLegalForm(input)) throw new Error("invalid legalForm")
+  return input
+}
+
 export const decodeProposal = (input: unknown): CompanyProposal => {
   const value = object(input)
   return definedFields<CompanyProposal>({
@@ -77,6 +87,8 @@ export const decodeProposal = (input: unknown): CompanyProposal => {
     cui: text(value.cui, "cui"),
     vatRegistered: boolean(value.vatRegistered, "vatRegistered"),
     tradeRegisterNumber: optionalText(value.tradeRegisterNumber, "tradeRegisterNumber"),
+    legalForm: decodeLegalForm(value.legalForm),
+    phone: optionalText(value.phone, "phone"),
     inactive: value.inactive === undefined ? undefined : boolean(value.inactive, "inactive"),
     deregistered: boolean(value.deregistered, "deregistered"),
     address: decodeAddress(value.address),

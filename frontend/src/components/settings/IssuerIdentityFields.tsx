@@ -48,7 +48,7 @@ export const IssuerIdentityFields = (props: IssuerIdentityFieldsProps) => {
         onChange={(event) => { props.onIdentifierChange(event.currentTarget.value); lookup.typeCui(event.currentTarget.value) }} />
       <FieldIssue issue={issue} field="fiscalIdentifier" form={ISSUER_FORM} />
     </Field>
-    <CompanyProposalCard lookup={lookup} vat="informative" disabled={disabled}
+    <CompanyProposalCard lookup={lookup} vat="informative" issuerIdentity disabled={disabled}
       onApply={(proposal) => { props.onChange(issuerFill(form, proposal)) }} />
     <Hint className="col-span-full">CUI-ul este salvat numeric; prefixul RO introdus este eliminat fără a modifica regimul TVA. Cifra de control este verificată la salvare.</Hint>
     <Field label="Formă juridică" required>

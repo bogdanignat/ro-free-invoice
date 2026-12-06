@@ -3,7 +3,7 @@ import test from "node:test"
 
 import { decodeProposal, decodeSuggestions } from "./company-lookup-model.ts"
 import { customerFill, issuerFill, oneTimeBuyerFill } from "./company-proposal-fill.ts"
-import { proposalHeadline, proposalVatLine, proposalWarnings, suggestionLabel } from "./company-proposal-view.ts"
+import { proposalHeadline, proposalIdentityLine, proposalVatLine, proposalWarnings, suggestionLabel } from "./company-proposal-view.ts"
 import { newCustomerForm } from "./customer-form.ts"
 import { issuerFormOf } from "./issuer-form.ts"
 import type { DocumentAuthoringForm } from "./document-authoring-form-model.ts"
@@ -95,4 +95,39 @@ void test("the card's words: county name, warnings, VAT suggested or informative
   assert.deepEqual(proposalWarnings({ ...anaf, inactive: true }), ["Atenție: firma este declarată inactivă fiscal."])
   assert.match(proposalVatLine(anaf, "suggested"), /o poți schimba/u)
   assert.match(proposalVatLine(anaf, "informative"), /nu se schimbă/u)
+})
+
+const anafIdentity = decodeProposal({
+  name: "Exemplu Construct SA", cui: "13548146", vatRegistered: true, deregistered: false, legalForm: "sa", phone: "0700000000",
+  address: { county: "RO-B", sector: 6 },
+})
+
+void test("issuer: the legal form is written; the phone only while the form has none", () => {
+  const issuer = issuerFormOf(null, { registered: false, effectiveFrom: "2026-01-01" })
+  const patch = issuerFill(issuer, anafIdentity)
+  assert.equal(patch.legalForm, "sa")
+  assert.equal(patch.phone, "0700000000")
+  assert.equal(issuerFill({ ...issuer, phone: "   " }, anafIdentity).phone, "0700000000", "a blank phone counts as empty")
+  assert.equal("phone" in issuerFill({ ...issuer, phone: "0711111111" }, anafIdentity), false, "a typed phone is kept")
+  assert.equal("legalForm" in issuerFill(issuer, anaf) || "phone" in issuerFill(issuer, anaf), false, "a proposal without them leaves the form alone")
+})
+
+void test("customers and one-time buyers never receive the legal form or the phone", () => {
+  const patches = [customerFill(typedCustomer, anafIdentity), oneTimeBuyerFill(buyer, anafIdentity)]
+  for (const patch of patches) assert.equal("legalForm" in patch || "phone" in patch, false)
+})
+
+void test("the decoder refuses a legal form it does not know and a phone that is no text", () => {
+  const base = { name: "X", cui: "13548146", vatRegistered: false, deregistered: false, address: {} }
+  assert.throws(() => decodeProposal({ ...base, legalForm: "gmbh" }))
+  assert.throws(() => decodeProposal({ ...base, legalForm: 1 }))
+  assert.throws(() => decodeProposal({ ...base, phone: 700000000 }))
+  assert.equal("legalForm" in decodeProposal(base) || "phone" in decodeProposal(base), false)
+})
+
+void test("the card's identity line names the form and the phone, each only when present", () => {
+  assert.equal(proposalIdentityLine(anafIdentity), "Formă juridică: SA – societate pe acțiuni · Telefon: 0700000000")
+  assert.equal(proposalIdentityLine(decodeProposal({ ...anafIdentity, phone: undefined })), "Formă juridică: SA – societate pe acțiuni")
+  assert.equal(proposalIdentityLine(decodeProposal({ ...anafIdentity, legalForm: undefined })), "Telefon: 0700000000")
+  assert.equal(proposalIdentityLine(anaf), undefined)
 })

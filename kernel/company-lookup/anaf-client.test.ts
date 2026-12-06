@@ -10,7 +10,7 @@ import { failureOf, fakeTransport, json, oversizedBody, stalledBody } from "./tr
 
 const request = { organizationId: "org-1", settingsVersion: "v1" }
 const company = (cui: number) => ({
-  date_generale: { cui, denumire: "EXEMPLU TEST SRL", nrRegCom: "J22/1/2020", stare_inregistrare: "INREGISTRAT", extra: "ignored" },
+  date_generale: { cui, denumire: "EXEMPLU TEST SRL", nrRegCom: "J22/1/2020", stare_inregistrare: "INREGISTRAT", forma_juridica: "SOCIETATE COMERCIALĂ PE ACŢIUNI", telefon: "0700000000", extra: "ignored" },
   inregistrare_scop_Tva: { scpTVA: true, perioade_TVA: [] },
   stare_inactiv: { statusInactivi: false, dataRadiere: "" },
   adresa_sediu_social: { sdenumire_Strada: "Str. Mare", snumar_Strada: "1", sdenumire_Localitate: "Mun. Iași", scod_JudetAuto: "IS", scod_Postal: "700001" },
@@ -34,6 +34,7 @@ void test("ANAF is asked by POST with the CUI as a number and today's date in Bu
   assert.ok(found !== undefined)
   assert.equal(found.date_generale.denumire, "EXEMPLU TEST SRL")
   assert.equal(found.adresa_sediu_social?.scod_JudetAuto, "IS")
+  assert.deepEqual([found.date_generale.forma_juridica, found.date_generale.telefon], ["SOCIETATE COMERCIALĂ PE ACŢIUNI", "0700000000"])
   assert.equal("extra" in found.date_generale, false, "fields the mapping does not read are dropped")
   assert.deepEqual(sent.map(({ url, method, body, redirect, headers }) => [url, method, body, redirect, headers["content-type"]]),
     [[ANAF_URL, "POST", JSON.stringify([{ cui: 13548146, data: "2026-10-19" }]), "manual", "application/json"]])
