@@ -56,6 +56,9 @@ export const issuerView = (issuer: IssuerSnapshot, counties: ReadonlyArray<Roman
     issuer.iban === "" ? undefined : `IBAN ${issuer.iban}`,
     issuer.bankName === "" ? undefined : `Bancă ${issuer.bankName}`,
     addressLine(issuer.address, counties),
+    issuer.phone === "" ? undefined : `Tel. ${issuer.phone}`,
+    issuer.email === "" ? undefined : `Email ${issuer.email}`,
+    issuer.web === "" ? undefined : `Web ${issuer.web}`,
   ].filter((detail): detail is string => detail !== undefined),
 })
 

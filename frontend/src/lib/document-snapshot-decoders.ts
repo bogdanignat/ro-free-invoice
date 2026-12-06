@@ -56,6 +56,9 @@ const decodeIssuer: Decoder<IssuerSnapshot> = (input) => {
     iban: text(value.iban, "iban"),
     bankName: text(value.bankName, "bankName"),
     socialCapital: text(value.socialCapital, "socialCapital"),
+    phone: text(value.phone, "phone"),
+    email: text(value.email, "email"),
+    web: text(value.web, "web"),
     vatRegistered: boolean(value.vatRegistered, "vatRegistered"),
   }
 }

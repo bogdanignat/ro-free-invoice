@@ -52,7 +52,7 @@ const CONTACT_MAX = 100
 const contactPatterns = {
   phone: /^[0-9 +./()-]+$/u,
   email: /^[^\s@,;<>]+@[^\s@,;<>.]+(?:\.[^\s@,;<>.]+)+$/u,
-  web: /^https?:\/\/[\p{L}\p{N}][^\s@/?#\\]*(?:[/?#]\S*)?$/iu,
+  web: /^https?:\/\/[\p{L}\p{N}][\p{L}\p{N}.-]*(?::\d{1,5})?(?:[/?#][^\s@"<>\\]*)?$/iu,
 }
 const contactIssues = { phone: issue.phoneInvalid, email: issue.emailInvalid, web: issue.webInvalid }
 const digitCount = (value: string): number => value.replace(/\D/gu, "").length

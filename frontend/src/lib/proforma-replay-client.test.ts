@@ -51,7 +51,7 @@ const issuedInvoice = {
   currency: "RON", eFacturaStatus: "not_sent",
   issuer: {
     name: "Beta", fiscalIdentifier: "321", legalForm: "srl", tradeRegistryNumber: "J40/1/2020",
-    iban: "RO00XXXX0000000000", bankName: "Banca", socialCapital: "100.00", vatRegistered: true,
+    iban: "RO00XXXX0000000000", bankName: "Banca", socialCapital: "100.00", phone: "", email: "", web: "", vatRegistered: true,
     address: customer.address,
   },
   customer, lines: [], vatBreakdown: [],

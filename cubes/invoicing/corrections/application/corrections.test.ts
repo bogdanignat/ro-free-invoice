@@ -65,7 +65,7 @@ void test("corrects an issued invoice exactly once with a negated immutable snap
     vatExemptionReason: null, vatBaseAmount: "-125.00", vatAmount: "-26.25" }])
   assert.deepEqual(correction.issuer, { name: invoice.issuer.name, fiscalIdentifier: invoice.issuer.fiscalIdentifier,
     address: invoice.issuer.address, legalForm: "srl", vatRegistered: true, tradeRegistryNumber: "J40/123/2020",
-    socialCapital: "200.00", iban: "", bankName: "" })
+    socialCapital: "200.00", iban: "", bankName: "", phone: "", email: "", web: "" })
   assert.deepEqual(correction.customer, invoice.customer)
   assert.equal(state.sequences.get("org-1:invoice:RFI"), 2)
   assert.equal(state.sequences.get("org-1:correction:RFI"), undefined)

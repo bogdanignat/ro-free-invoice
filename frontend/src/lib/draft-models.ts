@@ -146,6 +146,9 @@ export interface Issuer {
   readonly iban: string
   readonly bankName: string
   readonly socialCapital: string
+  readonly phone: string
+  readonly email: string
+  readonly web: string
   readonly defaultCurrency: string
   readonly defaultPaymentTermDays: number
   readonly vatConfigurations: ReadonlyArray<VatConfiguration>

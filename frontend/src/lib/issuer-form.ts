@@ -39,6 +39,9 @@ export interface IssuerSettingsForm {
   readonly socialCapital: string
   readonly iban: string
   readonly bankName: string
+  readonly phone: string
+  readonly email: string
+  readonly web: string
   readonly defaultPaymentTermDays: string
   readonly vatRegistered: boolean
   readonly vatEffectiveFrom: string
@@ -58,6 +61,9 @@ export const issuerFormOf = (issuer: Issuer | null, vat: VatSettingsSelection): 
   socialCapital: issuer?.socialCapital ?? "",
   iban: issuer?.iban ?? "",
   bankName: issuer?.bankName ?? "",
+  phone: issuer?.phone ?? "",
+  email: issuer?.email ?? "",
+  web: issuer?.web ?? "",
   defaultPaymentTermDays: String(issuer?.defaultPaymentTermDays ?? DEFAULT_PAYMENT_TERM_DAYS),
   vatRegistered: vat.registered,
   vatEffectiveFrom: vat.effectiveFrom,

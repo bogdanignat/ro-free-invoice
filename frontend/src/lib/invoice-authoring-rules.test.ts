@@ -37,7 +37,7 @@ const issuer = (configurations: ReadonlyArray<VatConfiguration>, periods: Readon
   organizationId: "org", name: "Beta", fiscalIdentifier: "321",
   address: { countryCode: "RO", city: "B", street: "s", county: "RO-B", sector: 1 },
   legalForm: "srl", tradeRegistryNumber: "J40/1/2020", iban: "RO00XXXX0000000000", bankName: "Banca",
-  socialCapital: "100.00", defaultCurrency: "RON", defaultPaymentTermDays: 14,
+  socialCapital: "100.00", phone: "", email: "", web: "", defaultCurrency: "RON", defaultPaymentTermDays: 14,
   vatConfigurations: configurations, currentVat: null, vatPeriods: periods, branding: null,
 })
 

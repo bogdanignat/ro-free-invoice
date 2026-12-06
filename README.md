@@ -61,7 +61,8 @@ a rewrite.
   The issuer must explicitly select a legal form: `srl`, `sa`, `sca`, `snc`, `scs`, `pfa`,
   `ii`, `if` or `other` (liberal professions, NGOs, institutions). `PUT /api/issuer` requires
   `legalForm` and the string keys `tradeRegistryNumber`, `socialCapital`,
-  `iban`, `bankName`; empty strings allow an incomplete profile to be saved.
+  `iban`, `bankName`; empty strings allow an incomplete profile to be saved. The optional
+  contact keys `phone`, `email` and `web` (absent = empty) are validated on save.
   Issuing either invoices or proformas requires a trade register number for every form
   except `other` (where, if given, it keeps the same format), and social capital for SRL,
   SA and SCA (Legea 31/1990 art. 74; for SA and SCA the subscribed and paid-in capital).

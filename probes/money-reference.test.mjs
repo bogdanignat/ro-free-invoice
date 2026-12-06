@@ -54,7 +54,7 @@ const party = { name: "Client Exemplu SRL", fiscalIdentifier: "87654329",
   address: { countryCode: "RO", city: "Iași", street: "Strada Exemplului 2", county: "RO-IS" } }
 const issuer = (vatRegistered) => ({
   branding: null, vatRegistered, legalForm: "srl", tradeRegistryNumber: "J22/123/2020",
-  iban: "RO49AAAA1B31007593840000", bankName: "Banca Exemplu", socialCapital: "200.00",
+  iban: "RO49AAAA1B31007593840000", bankName: "Banca Exemplu", socialCapital: "200.00", phone: "", email: "", web: "",
   name: "Exemplu Software SRL", fiscalIdentifier: "12345674",
   address: { countryCode: "RO", city: "Botoșani", street: "Strada Exemplului 1", county: "RO-BT" },
 })

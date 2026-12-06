@@ -12,6 +12,7 @@ export const SettingsHelpIdentity = () => <>
     <HelpItem term="Nr. Registrul Comerțului">Acceptă formatul clasic, de exemplu „J40/1234/2020”, sau identificatorul nou format din J/F și 13 cifre. Poți salva temporar câmpul gol, dar emiterea îl cere la toate formele, în afară de „Altă formă”, unde e opțional.</HelpItem>
     <HelpItem term="Capital social">Sumă în RON, cu maximum 16 cifre întregi și două zecimale. Este necesară la emitere pentru SRL, SA și SCA; la SA și SCA se trece capitalul subscris și vărsat. La celelalte forme este opțională.</HelpItem>
     <HelpItem term="IBAN și bancă">Sunt opționale. Spațiile din IBAN sunt eliminate la salvare, literele devin majuscule și cifra de control este verificată.</HelpItem>
+    <HelpItem term="Telefon, email și site web">Sunt opționale. Apar pe PDF și pe documente doar dacă sunt completate și sunt copiate pe document la emitere.</HelpItem>
     <HelpItem term="Județ și cod poștal">Județul este obligatoriu, codul poștal este opțional; ambele completează adresa fiscală afișată în documentele emise.</HelpItem>
   </HelpSection>
   <HelpSection title="Brand documente">

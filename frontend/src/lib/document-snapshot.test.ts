@@ -23,9 +23,10 @@ const issuer = {
   tradeRegistryNumber: "J40/1234/2020",
   iban: "RO49AAAA1B31007593840000",
   bankName: "Banca Transilvania",
-  socialCapital: "200.00",
+  socialCapital: "200.00", phone: "", email: "", web: "",
   vatRegistered: true,
 }
+const contact = { phone: "+40 722 000 000", email: "contact@firma.ro", web: "https://firma.ro" }
 
 const customer = {
   name: "Alfa SRL",
@@ -345,4 +346,27 @@ void test("a taxable VAT row states its rate and reads its absent reason as a da
   assert.deepEqual(view.vatRows[0], {
     key: "S-21.00", rate: "TVA 21%", base: "1,000.00 RON", amount: "210.00 RON", note: "—",
   })
+})
+
+void test("the issuer shows its contact as plain text, only the parts that are filled", () => {
+  const withContact = { ...invoiceJson, issuer: { ...issuer, ...contact } }
+  const details = projectIssuedInvoice(decodeIssuedInvoice(withContact), COUNTIES).parties[0]?.details ?? []
+  assert.deepEqual(details.slice(-3), ["Tel. +40 722 000 000", "Email contact@firma.ro", "Web https://firma.ro"])
+  const partial = { ...invoiceJson, issuer: { ...issuer, phone: "", email: "a@b.ro" } }
+  const shown = projectIssuedInvoice(decodeIssuedInvoice(partial), COUNTIES).parties[0]?.details ?? []
+  assert.deepEqual(shown.filter((detail) => /^(Tel\.|Email|Web)/u.test(detail)), ["Email a@b.ro"])
+})
+
+void test("an empty contact shows no contact lines", () => {
+  const details = projectIssuedInvoice(decodeIssuedInvoice(invoiceJson), COUNTIES).parties[0]?.details ?? []
+  assert.equal(details.some((detail) => /^(Tel\.|Email|Web)/u.test(detail)), false)
+})
+
+// The server always sends the three keys, so an answer without one is refused, not read as empty.
+void test("an issuer without a contact key, or with one that is not text, is refused", () => {
+  for (const field of ["phone", "email", "web"] as const) {
+    const withoutKey = Object.fromEntries(Object.entries(issuer).filter(([key]) => key !== field))
+    assert.throws(() => decodeIssuedInvoice({ ...invoiceJson, issuer: withoutKey }), new RegExp(`invalid ${field}`, "u"))
+    assert.throws(() => decodeIssuedInvoice({ ...invoiceJson, issuer: { ...issuer, [field]: null } }), new RegExp(`invalid ${field}`, "u"))
+  }
 })

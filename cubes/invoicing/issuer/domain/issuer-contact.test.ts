@@ -25,6 +25,7 @@ void test("valid contacts are trimmed and kept as written", () => {
     { phone: "+40 (232) 123.456", email: "contact@exemplu.ro", web: "https://www.exemplu.ro/ro?a=1#x" },
   )
   assert.equal(normalizeIssuerContact({ web: "HTTP://exemplu.ro:8080" }).web, "HTTP://exemplu.ro:8080")
+  assert.equal(normalizeIssuerContact({ web: "https://exemplu.ro:8443/ro/contact?a=1" }).web, "https://exemplu.ro:8443/ro/contact?a=1")
 })
 
 void test("each invalid contact is refused with the code of its field", () => {
@@ -39,7 +40,7 @@ void test("each invalid contact is refused with the code of its field", () => {
   }
   const web = (value: string) => refusal({ web: value })
   for (const value of ["exemplu.ro", "javascript:alert(1)", "ftp://exemplu.ro", "data:text/html,x", "https://", "https:// exemplu.ro",
-    "https://user:pass@exemplu.ro", "https://exemplu.ro@evil.ro", "https://exemplu.ro\\@evil.ro", "//exemplu.ro", "https://exemplu.ro/a\u2028b", `https://${"a".repeat(100)}.ro`]) {
+    "https://user:pass@exemplu.ro", "https://exemplu.ro@evil.ro", "https://exemplu.ro\\@evil.ro", "//exemplu.ro", "https://exemplu.ro/a\u2028b", "https://exemplu.ro/@evil.ro", "https://exemplu.ro/?u=a@b", 'https://a"<b>', 'https://a/"<b>', "https://a:b:c", "https://exemplu.ro:123456", `https://${"a".repeat(100)}.ro`]) {
     assert.equal(web(value), "issuer_web_invalid", JSON.stringify(value))
   }
 })

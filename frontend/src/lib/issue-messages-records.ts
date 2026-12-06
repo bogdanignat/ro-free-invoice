@@ -1,5 +1,12 @@
 import { OPENAPI_NEEDS_KEY } from "./company-lookup-settings.ts"
 
+/** The contact sentences, shared with the browser's own check of the same rules (`issuer-contact.ts`). */
+export const issuerContactMessages = {
+  phone: "Telefonul poate avea cifre, spații și + . / ( ) -, între 7 și 15 cifre, cel mult 100 de caractere.",
+  email: "Emailul trebuie să fie o singură adresă, de exemplu contact@firma.ro, cel mult 100 de caractere.",
+  web: "Site-ul trebuie să înceapă cu http:// sau https://, de exemplu https://firma.ro, fără @, cel mult 100 de caractere.",
+} as const
+
 /** Romanian text of the codes of the parties, the issuer, the catalog, company lookup and request decoding. */
 export const recordIssueMessages: Readonly<Record<string, string>> = {
   integer_out_of_range: "Câmpul „{field}” trebuie să fie un număr întreg între {minimum} și {maximum}.",
@@ -15,9 +22,9 @@ export const recordIssueMessages: Readonly<Record<string, string>> = {
   legal_form_invalid: "Forma juridică nu este una dintre cele acceptate.",
   trade_registry_invalid: "Numărul de la Registrul Comerțului nu are un format ONRC valid (de exemplu J40/123/2020), cel mult 32 de caractere.",
   bank_name_invalid: "Numele băncii trebuie să fie pe un singur rând, cel mult 120 de caractere.",
-  issuer_phone_invalid: "Telefonul trebuie să aibă între 7 și 15 cifre, doar cifre și + . / ( ) - sau spații, cel mult 100 de caractere.",
-  issuer_email_invalid: "Emailul trebuie să fie o singură adresă de forma nume@domeniu.ro, cel mult 100 de caractere.",
-  issuer_web_invalid: "Site-ul trebuie să înceapă cu http:// sau https://, fără spații sau utilizator, cel mult 100 de caractere.",
+  issuer_phone_invalid: issuerContactMessages.phone,
+  issuer_email_invalid: issuerContactMessages.email,
+  issuer_web_invalid: issuerContactMessages.web,
   social_capital_invalid: "Capitalul social trebuie să fie o sumă în RON, zero sau pozitivă, cu cel mult două zecimale.",
   iban_invalid: "IBAN-ul nu are o structură sau o lungime validă.",
   iban_checksum: "IBAN-ul nu este valid: cifrele de control nu se potrivesc.",

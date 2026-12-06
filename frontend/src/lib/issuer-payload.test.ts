@@ -17,6 +17,9 @@ const FORM: IssuerSettingsForm = {
   sector: "3",
   postalCode: " 010061 ",
   socialCapital: "200",
+  phone: " +40 722 000 000 ",
+  email: " contact@firma.ro ",
+  web: " https://firma.ro ",
   iban: "RO49 AAAA 1B31 0075 9384 0000",
   bankName: " Banca Test ",
   defaultPaymentTermDays: "30",
@@ -49,6 +52,9 @@ void test("issuer payload — sends every field of the profile the PUT replaces,
     iban: "RO49AAAA1B31007593840000",
     bankName: "Banca Test",
     socialCapital: "200.00",
+    phone: "+40 722 000 000",
+    email: "contact@firma.ro",
+    web: "https://firma.ro",
     defaultCurrency: "RON",
     defaultPaymentTermDays: 30,
     vatChange: { registered: true, effectiveFrom: "2026-08-01" },
@@ -110,12 +116,12 @@ void test("issuer payload — refuses each field with the sentence shown under i
 void test("issuer payload — names the first field that is wrong, in reading order", () => {
   const empty: Partial<IssuerSettingsForm> = {
     name: "", fiscalIdentifier: "0", legalForm: "", tradeRegistryNumber: "x",
-    socialCapital: "x", iban: "x", bankName: "Banca\nTest", city: "", street: "", county: "",
+    socialCapital: "x", iban: "x", bankName: "Banca\nTest", phone: "abc", email: "x", web: "x", city: "", street: "", county: "",
     sector: "3", brandText: "Marca\nSRL", defaultPaymentTermDays: "x", vatEffectiveFrom: "",
   }
   const order: ReadonlyArray<IssuerField & keyof IssuerSettingsForm> = [
     "name", "fiscalIdentifier", "legalForm", "tradeRegistryNumber", "socialCapital", "iban",
-    "bankName", "city", "street", "county", "brandText", "defaultPaymentTermDays", "vatEffectiveFrom",
+    "bankName", "phone", "email", "web", "city", "street", "county", "brandText", "defaultPaymentTermDays", "vatEffectiveFrom",
   ]
   const seen = order.map((_field, index) => {
     const filled = Object.fromEntries(order.slice(0, index).map((earlier) => [earlier, FORM[earlier]]))
@@ -133,4 +139,23 @@ void test("issuer payload — a sector is only refused where sectors exist", () 
 void test("issuer payload — never refuses the logo: the image is refused while it is read", () => {
   assert.notEqual(refusal({}), "brandImage")
   assert.equal(issuerPayload(FORM, IMAGE, COUNTIES).kind, "ready")
+})
+
+void test("issuer payload — always sends the contact, empty when blank, and refuses what the backend refuses", () => {
+  const blank = issuerPayload({ ...FORM, phone: " ", email: "", web: "" }, null, COUNTIES)
+  assert.equal(blank.kind === "ready" && blank.payload.phone === "" && blank.payload.email === "" && blank.payload.web === "", true)
+  assert.equal(refusal({ web: "https://exemplu.ro/@evil.ro" }), "web")
+  assert.equal(refusal({ web: "javascript:alert(1)" }), "web")
+  assert.equal(refusal({ phone: "123456" }), "phone")
+  assert.equal(refusal({ email: "a@b" }), "email")
+  assert.equal(refusal({ web: "https://exemplu.ro:8443/ro?a=1" }), "ready")
+})
+
+// The field has no maxLength, so a pasted value too long is refused with the limit, never cut silently.
+void test("issuer payload — refuses a contact longer than 100 characters and says the limit", () => {
+  const long = `https://firma.ro/${"a".repeat(84)}`
+  assert.equal(Array.from(long).length, 101)
+  const result = issuerPayload({ ...FORM, web: long }, null, COUNTIES)
+  assert.equal(result.kind === "issue" && result.field === "web" && result.message.includes("cel mult 100 de caractere"), true)
+  assert.equal(refusal({ web: long.slice(0, 100) }), "ready")
 })

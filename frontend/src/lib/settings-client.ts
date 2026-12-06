@@ -46,6 +46,9 @@ export interface IssuerInput {
   readonly iban: string
   readonly bankName: string
   readonly socialCapital: string
+  readonly phone: string
+  readonly email: string
+  readonly web: string
   readonly defaultCurrency: "RON"
   readonly defaultPaymentTermDays: number
   readonly vatChange: VatChange

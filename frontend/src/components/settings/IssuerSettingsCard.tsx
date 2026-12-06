@@ -7,6 +7,7 @@ import { SectionHeading } from "../ui/SectionHeading.tsx"
 import { StatusNote } from "../ui/StatusNote.tsx"
 import { IssuerAddressFields } from "./IssuerAddressFields.tsx"
 import { IssuerBrandingFields } from "./IssuerBrandingFields.tsx"
+import { IssuerContactFields } from "./IssuerContactFields.tsx"
 import { IssuerIdentityFields } from "./IssuerIdentityFields.tsx"
 import { IssuerVatFields } from "./IssuerVatFields.tsx"
 import { IssuerVatHistory } from "./IssuerVatHistory.tsx"
@@ -32,9 +33,11 @@ export const IssuerSettingsCard = ({ model }: { readonly model: IssuerSettingsMo
     {model.notice === undefined ? null : <StatusNote>{model.notice}</StatusNote>}
     {model.warning === undefined ? null : <StatusNote tone="warning">{model.warning}</StatusNote>}
     {model.error === null || model.error === undefined ? null : <ErrorAlert error={model.error} />}
-    <form onSubmit={(event) => { event.preventDefault(); model.submit() }}>
+    <form noValidate onSubmit={(event) => { event.preventDefault(); model.submit() }}>
       <IssuerIdentityFields form={form} disabled={pending} issue={issue} aria={aria}
         onChange={model.change} onIdentifierChange={model.changeIdentifier} />
+      <Divider />
+      <IssuerContactFields form={form} disabled={pending} issue={issue} aria={aria} onChange={model.change} />
       <Divider />
       <IssuerAddressFields form={form} disabled={pending} issue={issue} aria={aria}
         sectorRequired={model.sectorRequired} onChange={model.change} onCountyChange={model.changeCounty} />

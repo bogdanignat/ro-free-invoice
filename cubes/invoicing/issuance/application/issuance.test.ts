@@ -119,7 +119,7 @@ void test("issues deterministic immutable invoice snapshots through the public s
   assert.equal("branding" in (listed.items[0]?.issuer ?? {}), false)
   assert.deepEqual(listed.items[0]?.issuer, { name: issued.issuer.name, fiscalIdentifier: issued.issuer.fiscalIdentifier,
     address: issued.issuer.address, legalForm: "srl", vatRegistered: true, tradeRegistryNumber: "J40/123/2020",
-    socialCapital: "200.00", iban: "", bankName: "" })
+    socialCapital: "200.00", iban: "", bankName: "", phone: "", email: "", web: "" })
 
   await Effect.runPromise(service.configureIssuer({
     name: "Exemplu Renamed SRL",

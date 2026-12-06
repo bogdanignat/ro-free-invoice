@@ -26,7 +26,7 @@ const proforma: Proforma = {
     tradeRegistryNumber: "J40/1234/2020",
     iban: "RO49AAAA1B31007593840000",
     bankName: "Banca Transilvania",
-    socialCapital: "200.00",
+    socialCapital: "200.00", phone: "", email: "", web: "",
     vatRegistered: true,
   },
   customer: {

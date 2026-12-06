@@ -153,7 +153,7 @@ const correctionJson = {
   issueDate: "2026-10-09",
   issuer: {
     name: "Beta", fiscalIdentifier: "321", address, legalForm: "srl", tradeRegistryNumber: "J40/1/2020",
-    iban: "RO00XXXX0000000000", bankName: "Banca", socialCapital: "100.00", vatRegistered: true,
+    iban: "RO00XXXX0000000000", bankName: "Banca", socialCapital: "100.00", phone: "", email: "", web: "", vatRegistered: true,
   },
   customer: { name: "Alfa", fiscalIdentifier: "123", address, partyType: "company", vatRegistered: false },
   lines: [], vatBreakdown: [], totalExcludingVat: "-100.00", vatTotal: "-21.00", totalIncludingVat: "-121.00",

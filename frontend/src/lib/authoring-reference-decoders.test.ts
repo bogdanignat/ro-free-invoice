@@ -29,7 +29,7 @@ const issuer = (vatPeriods: unknown) => ({
   organizationId: "org-1", name: "Exemplu SRL", fiscalIdentifier: "12345674",
   address: { countryCode: "RO", city: "Iași", street: "Strada 1", county: "RO-IS" },
   legalForm: "srl", tradeRegistryNumber: "J22/1/2020", iban: "", bankName: "", socialCapital: "200.00",
-  defaultCurrency: "RON", defaultPaymentTermDays: 15, vatConfigurations: [], currentVat: null, vatPeriods, branding: null,
+  phone: "", email: "", web: "", defaultCurrency: "RON", defaultPaymentTermDays: 15, vatConfigurations: [], currentVat: null, vatPeriods, branding: null,
 })
 
 void test("the issuer's VAT periods decode as the server answers them", () => {
@@ -53,4 +53,19 @@ void test("a VAT period whose default is not one of its rates, or that offers ra
   assert.throws(() => decodeIssuer(issuer([{ ...period, rates: [] }])), /invalid VAT period defaultCode/u)
   assert.throws(() => decodeIssuer(issuer([{ ...period, defaultCode: "RO_REDUCED" }])), /invalid VAT period defaultCode/u)
   assert.throws(() => decodeIssuer(issuer([{ ...period, registered: null }])), /invalid VAT period rates/u)
+})
+
+void test("the issuer's contact decodes as the server sends it", () => {
+  const contact = { phone: "+40 722 000 000", email: "contact@firma.ro", web: "https://firma.ro" }
+  const decoded = decodeIssuer({ ...issuer([period]), ...contact })
+  assert.deepEqual({ phone: decoded.phone, email: decoded.email, web: decoded.web }, contact)
+})
+
+// The server always sends the three keys, so a profile without one is refused, not read as empty.
+void test("an issuer without a contact key, or with one that is not text, is refused", () => {
+  for (const field of ["phone", "email", "web"] as const) {
+    const withoutKey = Object.fromEntries(Object.entries(issuer([period])).filter(([key]) => key !== field))
+    assert.throws(() => decodeIssuer(withoutKey), new RegExp(`invalid ${field}`, "u"))
+    assert.throws(() => decodeIssuer({ ...issuer([period]), [field]: 1 }), new RegExp(`invalid ${field}`, "u"))
+  }
 })

@@ -19,6 +19,9 @@ const issuer: Issuer = {
   iban: "RO49AAAA1B31007593840000",
   bankName: "Banca Test",
   socialCapital: "200.00",
+  phone: "+40 722 000 000",
+  email: "contact@firma.ro",
+  web: "https://firma.ro",
   defaultCurrency: "RON",
   defaultPaymentTermDays: 30,
   vatConfigurations: [],
@@ -35,6 +38,7 @@ void test("issuer form — opens on the saved profile, with the address held as 
   assert.equal(form.postalCode, "010061")
   assert.equal(form.defaultPaymentTermDays, "30")
   assert.equal(form.brandText, "Marca")
+  assert.deepEqual([form.phone, form.email, form.web], ["+40 722 000 000", "contact@firma.ro", "https://firma.ro"])
   assert.deepEqual(vatSelectionOf(form), SELECTION)
 })
 

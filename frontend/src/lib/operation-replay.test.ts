@@ -43,7 +43,7 @@ const issuedInvoice: IssuedInvoice = {
   issuer: {
     name: "Beta", fiscalIdentifier: "321", vatRegistered: true, legalForm: "srl",
     tradeRegistryNumber: "J40/1/2020", iban: "RO00XXXX0000000000", bankName: "Banca",
-    socialCapital: "100.00", address,
+    socialCapital: "100.00", phone: "", email: "", web: "", address,
   },
   customer, lines: [], vatBreakdown: [],
   totalExcludingVat: "0.00", vatTotal: "0.00", totalIncludingVat: "0.00",
