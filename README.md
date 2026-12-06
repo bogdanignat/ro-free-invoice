@@ -58,11 +58,15 @@ a rewrite.
   Drafts show the current brand; issued invoices and proformas freeze it in their
   issuer snapshot and PDF, including proforma-to-invoice conversion. Document lists
   omit branding images. Legal issuer details remain independent of the brand.
-  The issuer must explicitly select **SRL** or **PFA**. `PUT /api/issuer` requires
-  `legalForm` (`srl`/`pfa`) and the string keys `tradeRegistryNumber`, `socialCapital`,
+  The issuer must explicitly select a legal form: `srl`, `sa`, `sca`, `snc`, `scs`, `pfa`,
+  `ii`, `if` or `other` (liberal professions, NGOs, institutions). `PUT /api/issuer` requires
+  `legalForm` and the string keys `tradeRegistryNumber`, `socialCapital`,
   `iban`, `bankName`; empty strings allow an incomplete profile to be saved.
-  Issuing either invoices or proformas requires a trade register number for both
-  forms (a product rule for PFA), and social capital for SRL. IBAN and bank are optional.
+  Issuing either invoices or proformas requires a trade register number for every form
+  except `other` (where, if given, it keeps the same format), and social capital for SRL,
+  SA and SCA (Legea 31/1990 art. 74; for SA and SCA the subscribed and paid-in capital).
+  IBAN and bank are optional. PDF and UI print the short form name (SRL, SA, PFA, ...)
+  and nothing for `other`.
   Capital is exact nonnegative RON text: at most 16 integer digits and two decimals,
   so it fits the BIGINT column in bani, normalized to two decimal places without
   floating-point conversion. This is not

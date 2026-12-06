@@ -12,10 +12,10 @@ import { introspectSchema } from "./postgres-schema-introspection.ts"
 
 /**
  * T-2679: `invoicing-003-supply-date` on a database issued under 001 and 002.
- * The test builds that database by holding the migration back (the array is
- * the one the executor reads, and `node --test` gives this file its own
- * process), writes the documents with the SQL the 002 writers send, then lets
- * `migrate` apply 003 alone.
+ * The test builds that database by holding 003 and every later invoicing
+ * migration back (the array is the one the executor reads, and `node --test`
+ * gives this file its own process), writes the documents with the SQL the 002
+ * writers send, then lets `migrate` apply them.
  */
 
 const party = {
@@ -89,8 +89,9 @@ void test("003 backfills the supply date of every issued invoice and keeps them 
   const invoicing = migrationScopes.find(({ scope }) => scope === "invoicing")
   assert.ok(invoicing !== undefined, "the invoicing scope exists")
   const migrations = invoicing.migrations as Array<SchemaMigration>
-  const supplyDate = migrations.pop()
-  assert.ok(supplyDate?.name === "invoicing-003-supply-date", "003 is the last invoicing migration")
+  const supplyDateAt = migrations.findIndex(({ name }) => name === "invoicing-003-supply-date")
+  assert.ok(supplyDateAt >= 0, "the invoicing scope has 003")
+  const heldBack = migrations.splice(supplyDateAt)
   resetFingerprintCache()
   let upgraded: TestRuntime | undefined
   let installed: TestRuntime | undefined
@@ -99,11 +100,11 @@ void test("003 backfills the supply date of every issued invoice and keeps them 
       upgraded = await freshRuntime("supply_upgrade")
       await seed(upgraded.pool)
     } finally {
-      migrations.push(supplyDate)
+      migrations.push(...heldBack)
       resetFingerprintCache()
     }
     const { pool } = upgraded
-    assert.equal((await applyMigrations(pool)).changed, 1)
+    assert.equal((await applyMigrations(pool)).changed, heldBack.length)
     assert.deepEqual((await pool.query("SELECT id, supply_date FROM issued_invoices ORDER BY id")).rows,
       [{ id: "inv-1", supply_date: "2026-09-01" }, { id: "inv-2", supply_date: "2026-09-03" }])
     assert.equal((await pool.query<{ supply_date: string | null }>("SELECT supply_date FROM invoice_drafts WHERE id='draft-1'")).rows[0]?.supply_date, null)

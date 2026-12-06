@@ -30,13 +30,15 @@ let attempts = 0
 const attempt = <Request>(request: Request) =>
   ({ request, idempotency: { key: `money-${String(++attempts)}`, fingerprint: `sha256:${"0".repeat(64)}` } })
 
-const services = async (pool: Parameters<typeof createPostgresStore>[0], legalForm: "srl" | "pfa") => {
+const tradeRegistry = { srl: "J22/123/2020", pfa: "F22/123/2020", other: "" }
+
+const services = async (pool: Parameters<typeof createPostgresStore>[0], legalForm: keyof typeof tradeRegistry) => {
   let sequence = 0
   const ids = { next: Effect.sync(() => `doc-${String(++sequence)}`) }
   const invoicing = createInvoicingService({ context, clock, ids, store: createPostgresStore(pool),
     branding: { normalize: () => Effect.die("No image in this fixture") }, cubeIdentity: "invoicing" })
   await Effect.runPromise(invoicing.configureIssuer({ name: "Exemplu", fiscalIdentifier: "12345674", address, legalForm,
-    tradeRegistryNumber: legalForm === "srl" ? "J22/123/2020" : "F22/123/2020", socialCapital: legalForm === "srl" ? "1000" : "",
+    tradeRegistryNumber: tradeRegistry[legalForm], socialCapital: legalForm === "srl" ? "1000" : "",
     iban: "", bankName: "", defaultCurrency: "RON", defaultPaymentTermDays: 15,
     vatChange: { registered: true, effectiveFrom: "2025-08-01" }, branding: null }))
   await Effect.runPromise(invoicing.addDocumentSeries({ documentType: "invoice", series: "INV" }))
@@ -122,4 +124,22 @@ void test("a PFA proforma without capital becomes an invoice whose capital is NU
     assert.deepEqual(invoice.lines, proforma.lines)
     assert.deepEqual(await stored(sql, totalsOf("issued_invoices"), invoice.id),
       { total_excluding_tax: "123456789", tax_total: "25925926", total_including_tax: "149382715", issuer_social_capital: null })
+  }))
+
+void test("an issuer of form other without a trade registry number round-trips through proforma, invoice and storno", () =>
+  withMigrated("money_other_form", async ({ pool, sql }) => {
+    const { invoicing } = await services(pool, "other")
+    const proforma = await Effect.runPromise(invoicing.issueProforma(attempt({
+      customer, proformaSeries: "PRO", issueDate: "2026-09-01", dueDate: "2026-09-16", currency: "RON", lines: [line("100.00")] })))
+    const invoice = await Effect.runPromise(invoicing.issueInvoiceFromProforma(attempt({ proformaId: proforma.id, invoiceSeries: "INV" })))
+    const correction = await Effect.runPromise(invoicing.createCorrection(attempt({ originalInvoiceId: invoice.id, reason: "Storno" })))
+    for (const [table, id] of [["proformas", proforma.id], ["issued_invoices", invoice.id], ["correction_documents", correction.id]] as const) {
+      assert.deepEqual(await stored(sql, `SELECT issuer_legal_form,issuer_trade_registry_number FROM ${table} WHERE id=$1`, id),
+        { issuer_legal_form: "other", issuer_trade_registry_number: "" }, table)
+    }
+    assert.deepEqual([invoice.issuer.legalForm, invoice.issuer.tradeRegistryNumber], ["other", ""])
+    assert.deepEqual((await Effect.runPromise(invoicing.getProforma(proforma.id))).issuer, proforma.issuer)
+    assert.deepEqual(await Effect.runPromise(invoicing.getIssuedInvoice(invoice.id)), invoice)
+    assert.deepEqual(await Effect.runPromise(invoicing.getCorrection(correction.id)), correction)
+    assert.equal((await Effect.runPromise(invoicing.getIssuer())).legalForm, "other")
   }))

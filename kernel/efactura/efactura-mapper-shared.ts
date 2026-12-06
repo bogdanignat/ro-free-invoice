@@ -22,7 +22,8 @@ export const seller = (issuer: IssuerCompanySnapshot): EFacturaParty => ({
   address: address(issuer.address),
   vatIdentifier: issuer.vatRegistered ? vatIdentifier(issuer.fiscalIdentifier) : null,
   taxRegistrationIdentifier: issuer.vatRegistered ? null : issuer.fiscalIdentifier.trim() || null,
-  legalRegistrationIdentifier: issuer.tradeRegistryNumber.trim() || null,
+  // BR-CO-26: an issuer without a trade registry number (legalForm other) is identified by its CUI, as the buyer is.
+  legalRegistrationIdentifier: issuer.tradeRegistryNumber.trim() || issuer.fiscalIdentifier.trim() || null,
 })
 
 const consumerIdentifier = (fiscalIdentifier: string): string => {

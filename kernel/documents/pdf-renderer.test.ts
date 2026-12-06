@@ -91,6 +91,18 @@ void test("renders canonical issuer legal details and omits empty optional detai
   assert.ok((await PDFDocument.load(rendered.bytes, { updateMetadata: false })).getPageCount() >= 1)
 })
 
+void test("prints the legal form by its short name, nothing for other, and the paid-in capital for SA and SCA", () => {
+  const lines = (legalForm: RenderableInvoice["issuer"]["legalForm"]) => issuerLegalLines({ ...invoice.issuer, legalForm, socialCapital: "1000.00" })
+  for (const form of ["srl", "sa", "sca", "snc", "scs", "pfa", "ii", "if"] as const) {
+    assert.equal(lines(form)[0], `Formă juridică: ${form.toUpperCase()}`)
+  }
+  assert.equal(lines("other").some((line) => line.startsWith("Formă juridică")), false)
+  assert.ok(lines("srl").includes("Capital social: 1,000.00 RON"), "srl text stays byte-identical")
+  assert.ok(lines("sa").includes("Capital social subscris și vărsat: 1,000.00 RON"))
+  assert.ok(lines("sca").includes("Capital social subscris și vărsat: 1,000.00 RON"))
+  assert.ok(lines("snc").includes("Capital social: 1,000.00 RON"))
+})
+
 void test("labels the frozen issuer VAT status for SRL and PFA without inventing an exemption", async () => {
   for (const legalForm of ["srl", "pfa"] as const) {
     for (const vatRegistered of [true, false]) {

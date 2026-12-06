@@ -5,6 +5,7 @@ import type {
   DocumentSeries, Issuer, ProductPreset, VatCatalogue, VatConfiguration, VatPeriod, VatRate, VatRegistration,
 } from "./draft-models.ts"
 import { canonicalVatTreatment } from "./draft-decoders.ts"
+import { isLegalForm } from "./issuer-legal-forms.ts"
 import type { RomanianCounty } from "./romanian-counties.ts"
 
 /** Decoders for the reference data an authoring session reads: registries, catalogues and the issuer profile. */
@@ -35,7 +36,7 @@ export const decodeUnitOfMeasures: Decoder<ReadonlyArray<ProductPreset["unitOfMe
 export const decodeIssuer: Decoder<Issuer> = (input) => {
   const value = object(input)
   const legalForm = text(value.legalForm, "legalForm")
-  if (legalForm !== "srl" && legalForm !== "pfa") throw new Error("invalid legalForm")
+  if (!isLegalForm(legalForm)) throw new Error("invalid legalForm")
   const vatConfigurations: ReadonlyArray<VatConfiguration> = array(value.vatConfigurations, decodeVatConfiguration, "vatConfigurations")
   const currentVat: VatRegistration | null = value.currentVat === null ? null : decodeVatRegistration(value.currentVat)
   return {

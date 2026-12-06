@@ -1,12 +1,13 @@
 import { Schema } from "effect"
 
 import type { ConfigureIssuerInput } from "../../cubes/invoicing/index.ts"
+import { LEGAL_FORMS } from "../../cubes/invoicing/issuer/index.ts"
 import {
   Address, AddressInput, bodyObject, bounded, FiscalIdentifierInput, InputText, nullableString, optional, optionalString, Party,
 } from "./schema-primitives.ts"
 
 export const IssuerCompany = Schema.Struct({
-  ...Party.fields, legalForm: Schema.Literal("srl", "pfa"), tradeRegistryNumber: Schema.String,
+  ...Party.fields, legalForm: Schema.Literal(...LEGAL_FORMS), tradeRegistryNumber: Schema.String,
   iban: Schema.String, bankName: Schema.String, socialCapital: Schema.String,
 })
 export const IssuerCompanySnapshot = Schema.Struct({ ...IssuerCompany.fields, vatRegistered: Schema.Boolean })
@@ -46,13 +47,13 @@ export const VatPeriod = Schema.Struct({
 })
 export const IssuerInput = Schema.Struct({
   name: InputText, fiscalIdentifier: FiscalIdentifierInput, address: AddressInput,
-  legalForm: Schema.Literal("srl", "pfa"), tradeRegistryNumber: InputText, iban: InputText,
+  legalForm: Schema.Literal(...LEGAL_FORMS), tradeRegistryNumber: InputText, iban: InputText,
   bankName: InputText, socialCapital: InputText, defaultCurrency: InputText,
   defaultPaymentTermDays: Schema.Int, vatChange: VatChange, branding: IssuerBrandingInput,
 }).annotations(bodyObject)
 export const Issuer = Schema.Struct({
   name: Schema.String, fiscalIdentifier: Schema.String, address: Address,
-  legalForm: Schema.Literal("srl", "pfa"), tradeRegistryNumber: Schema.String, iban: Schema.String,
+  legalForm: Schema.Literal(...LEGAL_FORMS), tradeRegistryNumber: Schema.String, iban: Schema.String,
   bankName: Schema.String, socialCapital: Schema.String, organizationId: Schema.String,
   defaultCurrency: Schema.String, defaultPaymentTermDays: Schema.Int,
   vatConfigurations: Schema.Array(VatConfiguration), currentVat: Schema.NullOr(VatRegistration),

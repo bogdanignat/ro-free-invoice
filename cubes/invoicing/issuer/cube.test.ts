@@ -8,5 +8,5 @@ void test("declares issuer as a required child of invoicing that owns its tables
     name: "issuer", parent: "invoicing", summary: "Issuer profile, branding, VAT registration and legal VAT catalogue",
     required: true, tables: ["issuers", "issuer_tax_configurations"],
   })
-  assert.deepEqual(issuerMigrations.map(({ name }) => name), ["issuer-001-baseline"])
+  assert.deepEqual(issuerMigrations.map(({ name }) => name), ["issuer-001-baseline", "issuer-002-legal-forms"])
 })

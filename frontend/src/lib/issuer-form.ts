@@ -2,6 +2,7 @@ import { countyRequiresSector } from "./romanian-counties.ts"
 import { savedBrandText } from "./issuer-branding.ts"
 import { normalizeRomanianCui } from "./vat-defaults.ts"
 import type { Issuer } from "./draft-models.ts"
+import { isLegalForm, type LegalForm } from "./issuer-legal-forms.ts"
 import type { VatSettingsSelection } from "./issuer-settings-state.ts"
 
 /**
@@ -27,7 +28,7 @@ export interface IssuerSettingsForm {
   readonly name: string
   readonly fiscalIdentifier: string
   /** `""` until a form is chosen: the app never assumes SRL for a new profile. */
-  readonly legalForm: "" | "srl" | "pfa"
+  readonly legalForm: "" | LegalForm
   readonly tradeRegistryNumber: string
   readonly city: string
   readonly street: string
@@ -107,9 +108,9 @@ export const changeVatRegistration = (
   form: IssuerSettingsForm, registered: boolean, today: string,
 ): IssuerSettingsForm => ({ ...form, vatRegistered: registered, vatEffectiveFrom: today })
 
-/** The `<select>` carries a string; only the two forms the profile accepts survive it. */
+/** The `<select>` carries a string; only the forms the profile accepts survive it. */
 export const legalFormValue = (value: string): IssuerSettingsForm["legalForm"] =>
-  value === "srl" || value === "pfa" ? value : ""
+  isLegalForm(value) ? value : ""
 
 export const vatSelectionOf = (form: IssuerSettingsForm): VatSettingsSelection => ({
   registered: form.vatRegistered,

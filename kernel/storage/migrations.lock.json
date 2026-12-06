@@ -32,6 +32,10 @@
       {
         "name": "issuer-001-baseline",
         "sha256": "1afc05a1da2e9b7e93f848db03ba031a7908dd0e57429f19efb3939a5cc79647"
+      },
+      {
+        "name": "issuer-002-legal-forms",
+        "sha256": "c417cbff8c22851736ebab2f4e7d16dd37aefc0161e2469462e4edf3d1d4c400"
       }
     ]
   },
@@ -49,6 +53,10 @@
       {
         "name": "invoicing-003-supply-date",
         "sha256": "e419e1f9fb74bd765db5ef3527b7d60dfe739bb323c23a53afb33250beab4900"
+      },
+      {
+        "name": "invoicing-004-issuer-legal-forms",
+        "sha256": "7b76c80f8952d5ed775890640ef89bf648bf05b70aa884f0fcf480a68075163f"
       }
     ]
   },

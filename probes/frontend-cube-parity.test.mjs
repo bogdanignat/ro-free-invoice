@@ -6,7 +6,8 @@ import { negateDecimal } from "../cubes/invoicing/corrections/index.ts"
 import { characterCount, normalizeSpace } from "../cubes/invoicing/efactura/decimals.ts"
 import { ROMANIAN_COUNTIES, addressCountyName } from "../cubes/invoicing/index.ts"
 import { ciusTextLength, validateVatTreatment } from "../cubes/invoicing/domain/validation.ts"
-import { normalizeIssuerDetails, validateIssuerForIssuance } from "../cubes/invoicing/issuer/index.ts"
+import { LEGAL_FORMS as CUBE_LEGAL_FORMS, normalizeIssuerDetails, validateIssuerForIssuance } from "../cubes/invoicing/issuer/index.ts"
+import { LEGAL_FORMS } from "../frontend/src/lib/issuer-legal-forms.ts"
 import { romanianVatRates } from "../cubes/invoicing/issuer/domain/vat-catalogue.ts"
 import { canonicalVatTreatment } from "../frontend/src/lib/draft-decoders.ts"
 import * as pdfFormat from "../kernel/documents/pdf-format.ts"
@@ -45,6 +46,10 @@ void test("the cube counts a text the way the e-Factura export counts it", () =>
   }
 })
 
+void test("the browser knows exactly the legal forms the cube accepts", () => {
+  assert.deepEqual([...LEGAL_FORMS], [...CUBE_LEGAL_FORMS])
+})
+
 void test("the editor warns about the issuer exactly when issuance would refuse it", () => {
   const complete = { legalForm: "srl", tradeRegistryNumber: "J40/123/2020", socialCapital: "200.00", iban: "", bankName: "" }
   const cases = [
@@ -52,6 +57,9 @@ void test("the editor warns about the issuer exactly when issuance would refuse 
     { ...complete, socialCapital: "" },
     { ...complete, legalForm: "pfa", socialCapital: "" },
     { ...complete, tradeRegistryNumber: "" },
+    ...LEGAL_FORMS.flatMap((legalForm) => [
+      { ...complete, legalForm }, { ...complete, legalForm, socialCapital: "" }, { ...complete, legalForm, tradeRegistryNumber: "" },
+    ]),
   ]
   for (const issuer of cases) {
     let refused = false

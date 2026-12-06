@@ -137,6 +137,13 @@ void test("identifies an Article 310 seller by its tax registration, not a VAT n
   assert.equal(mapped.seller.legalRegistrationIdentifier, "J22/123/2020")
 })
 
+void test("identifies a seller without a trade registry number (legalForm other) by its CUI, so BR-CO-26 holds", () => {
+  const other = { ...issuer, legalForm: "other", tradeRegistryNumber: "", vatRegistered: false } as const
+  const mapped = mapIssuedInvoice({ ...invoice, issuer: other })
+  assert.equal(mapped.seller.legalRegistrationIdentifier, "12345674")
+  assert.match(renderEFacturaXml(mapped), /<cbc:CompanyID>12345674<\/cbc:CompanyID>/u)
+})
+
 void test("names a buyer company by its CUI, whether or not it is VAT registered", () => {
   assert.equal(mapIssuedInvoice(invoice).buyer.vatIdentifier, "RO87654329")
   assert.equal(mapIssuedInvoice(invoice).buyer.legalRegistrationIdentifier, "87654329")

@@ -3,7 +3,7 @@ import test from "node:test"
 import { Effect } from "effect"
 import { ValidationFailure, type InvoicingFailure } from "../../contracts/failures.ts"
 import type { ConfigureIssuerInput } from "../domain/issuer.ts"
-import { normalizeIssuerDetails } from "../domain/issuer-details.ts"
+import { LEGAL_FORMS, normalizeIssuerDetails, validateIssuerForIssuance } from "../domain/issuer-details.ts"
 import { createInvoicingService } from "../../application/invoicing.ts"
 import { brandingNormalizer, contextProvider, each, emptyState, fixedClock, identity, idempotent, memoryStore, sequentialIds } from "../../application/memory-store.test-support.ts"
 
@@ -52,7 +52,7 @@ void test("invalid issuer details fail validation without overwriting the profil
   const { state, service } = await setup()
   const before = structuredClone(state.issuers)
   for (const patch of [
-    { legalForm: "sa" }, { legalForm: undefined }, { tradeRegistryNumber: "invalid" }, { tradeRegistryNumber: "J40/1/2020\u0000" },
+    { legalForm: "llc" }, { legalForm: "SRL" }, { legalForm: undefined }, { tradeRegistryNumber: "invalid" }, { tradeRegistryNumber: "J40/1/2020\u0000" },
     { socialCapital: "1.001" }, { socialCapital: "-1" }, { socialCapital: "1e3" }, { socialCapital: "9".repeat(17) },
     { iban: "RO48AAAA1B31007593840000" }, { bankName: "Bank\u200bName" }, { bankName: "x".repeat(121) },
   ]) {
@@ -105,6 +105,34 @@ void test("PFA issues without capital; conversion, correction, summaries and rep
   assert.deepEqual(correction.issuer, company)
   assert.deepEqual((await Effect.runPromise(service.listIssuedInvoices())).items[0]?.issuer, company)
   assert.deepEqual((await Effect.runPromise(service.listProformas())).items[0]?.issuer, company)
+})
+
+void test("issuance rules per legal form: capital for srl/sa/sca, trade registry for all but other", () => {
+  const refused = (details: Partial<ConfigureIssuerInput>): ReadonlyArray<string> => {
+    try { validateIssuerForIssuance({ ...input, ...details }); return [] } catch (error) {
+      assert.ok(error instanceof ValidationFailure)
+      return error.issues.map((detail) => detail.split(" ")[0] ?? "")
+    }
+  }
+  for (const legalForm of LEGAL_FORMS) {
+    const capitalRequired = legalForm === "srl" || legalForm === "sa" || legalForm === "sca"
+    assert.deepEqual(refused({ legalForm }), [], legalForm)
+    assert.deepEqual(refused({ legalForm, socialCapital: "" }), capitalRequired ? ["socialCapital"] : [], legalForm)
+    assert.deepEqual(refused({ legalForm, tradeRegistryNumber: "" }), legalForm === "other" ? [] : ["tradeRegistryNumber"], legalForm)
+  }
+  assert.throws(() => normalizeIssuerDetails({ ...input, legalForm: "other", tradeRegistryNumber: "invalid" }), ValidationFailure)
+})
+
+void test("a proforma with a new legal form converts to an invoice and is corrected with the same issuer", async () => {
+  for (const [legalForm, tradeRegistryNumber, socialCapital] of [["sa", "J40/1/2020", "90000.00"], ["other", "", ""], ["ii", "F40/1/2020", ""]] as const) {
+    const { service } = await setup()
+    await Effect.runPromise(service.configureIssuer({ ...input, legalForm, tradeRegistryNumber, socialCapital }))
+    const proforma = await Effect.runPromise(service.issueProforma(idempotent({ ...proformaDocument, proformaSeries: "PRO" })))
+    const invoice = await Effect.runPromise(service.issueInvoiceFromProforma(idempotent({ proformaId: proforma.id, invoiceSeries: "INV" })))
+    assert.equal(invoice.issuer.legalForm, legalForm)
+    const correction = await Effect.runPromise(service.createCorrection(idempotent({ originalInvoiceId: invoice.id, reason: "Test" })))
+    assert.equal(correction.issuer.legalForm, legalForm)
+  }
 })
 
 void test("social capital: at most 16 integer digits and 2 decimals, trimmed, unpadded, with one exact message", () => {

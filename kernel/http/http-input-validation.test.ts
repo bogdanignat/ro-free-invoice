@@ -73,7 +73,7 @@ void test("issuer transport requires explicit legal form and preserves legal-det
   assert.equal(decoded.iban, issuer.iban)
   assert.equal(decoded.bankName, issuer.bankName)
   assert.equal(decoded.socialCapital, issuer.socialCapital)
-  for (const value of [undefined, null, "SRL", "sa"]) {
+  for (const value of [undefined, null, "SRL", "llc"]) {
     const raw = { ...issuer, legalForm: value }
     assert.deepEqual(issuesOf(() => A.issuerInput(raw)), schemaIssues(S.IssuerInput, raw))
   }

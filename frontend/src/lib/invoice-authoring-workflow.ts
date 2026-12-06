@@ -1,4 +1,5 @@
 import type { DraftInvoice, Issuer } from "./draft-models.ts"
+import { capitalRequired, legalFormShortName, tradeRegistryRequired } from "./issuer-legal-forms.ts"
 import type { AuthoringReadiness } from "./invoice-authoring-model.ts"
 
 /**
@@ -80,7 +81,7 @@ export const authoringBackgroundErrors = (
 export const issuerIssuanceWarning = (
   issuer: Pick<Issuer, "legalForm" | "tradeRegistryNumber" | "socialCapital">,
 ): string | undefined => {
-  if (issuer.tradeRegistryNumber === "") return "Completează numărul de la Registrul Comerțului în Setări, la datele firmei, înainte de emitere."
-  if (issuer.legalForm === "srl" && issuer.socialCapital === "") return "Completează capitalul social în Setări, la datele firmei, înainte de emiterea pentru SRL."
+  if (issuer.tradeRegistryNumber === "" && tradeRegistryRequired(issuer.legalForm)) return "Completează numărul de la Registrul Comerțului în Setări, la datele firmei, înainte de emitere."
+  if (issuer.socialCapital === "" && capitalRequired(issuer.legalForm)) return `Completează capitalul social în Setări, la datele firmei, înainte de emiterea pentru ${legalFormShortName(issuer.legalForm)}.`
   return undefined
 }

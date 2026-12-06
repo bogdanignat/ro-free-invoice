@@ -1,5 +1,5 @@
 import type { IssuedInvoice, Proforma } from "../../cubes/invoicing/index.ts"
-import { normalizeIssuerDetails, validateIssuerForIssuance } from "../../cubes/invoicing/issuer/index.ts"
+import { isLegalForm, normalizeIssuerDetails, validateIssuerForIssuance } from "../../cubes/invoicing/issuer/index.ts"
 import { optionalMoney } from "./postgres-money.ts"
 import { booleanInteger, nullableText, partyFrom, type Row } from "./postgres-rows.ts"
 
@@ -7,7 +7,7 @@ import { booleanInteger, nullableText, partyFrom, type Row } from "./postgres-ro
 
 export const issuerCompanyDetailsFrom = (value: Row, prefix: string, issued = true) => {
   const legalFormValue = value[`${prefix}legal_form`]
-  if (legalFormValue !== "srl" && legalFormValue !== "pfa") throw new Error("invalid stored issuer legalForm")
+  if (!isLegalForm(legalFormValue)) throw new Error("invalid stored issuer legalForm")
   const field = (name: string) => {
     const result = value[`${prefix}${name}`]
     if (typeof result !== "string") throw new Error(`invalid ${prefix}${name}`)

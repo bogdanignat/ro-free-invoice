@@ -238,6 +238,16 @@ void test("an issuer without IBAN, bank or capital omits those lines instead of 
   assert.equal(details.includes("Neplătitor de TVA"), true)
 })
 
+void test("the issuer names its legal form, none for other, and the paid-in capital for SA", () => {
+  const details = (legalForm: string) =>
+    projectIssuedInvoice(decodeIssuedInvoice({ ...invoiceJson, issuer: { ...issuer, legalForm } }), COUNTIES).parties[0]?.details ?? []
+  assert.equal(details("srl").includes("Formă juridică SRL"), true)
+  assert.equal(details("other").some((detail) => detail.startsWith("Formă juridică")), false)
+  assert.equal(details("other").includes("Capital social 200.00 RON"), true)
+  assert.equal(details("sa").includes("Formă juridică SA"), true)
+  assert.equal(details("sa").includes("Capital social subscris și vărsat 200.00 RON"), true)
+})
+
 void test("a line carries its unit by name, its VAT treatment and its three amounts", () => {
   const view = projectIssuedInvoice(decodeIssuedInvoice(invoiceJson), COUNTIES)
   assert.deepEqual(view.lines[0], {
