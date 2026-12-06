@@ -36,6 +36,10 @@
       {
         "name": "issuer-002-legal-forms",
         "sha256": "c417cbff8c22851736ebab2f4e7d16dd37aefc0161e2469462e4edf3d1d4c400"
+      },
+      {
+        "name": "issuer-003-contact",
+        "sha256": "f603cbae6741b348ffbdc5161a61c10ff62181be7542144a681ef26466a2c09c"
       }
     ]
   },
@@ -57,6 +61,10 @@
       {
         "name": "invoicing-004-issuer-legal-forms",
         "sha256": "7b76c80f8952d5ed775890640ef89bf648bf05b70aa884f0fcf480a68075163f"
+      },
+      {
+        "name": "invoicing-005-issuer-contact",
+        "sha256": "966af301749336d23fcddd1a4189690f2115b44e39fa5d1b9a804d6a42561b54"
       }
     ]
   },

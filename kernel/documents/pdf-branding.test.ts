@@ -19,7 +19,7 @@ const invoice: RenderableInvoiceFixture = {
   issueDate: "2026-09-10", supplyDate: "2026-09-10", dueDate: "2026-09-10", issuedAt: "2026-09-10T10:00:00Z", currency: "RON", notes: null,
   issuer: { name: "Legal Issuer SRL", fiscalIdentifier: "12345674", address: { countryCode: "RO", city: "Iași", street: "Strada 1", county: "RO-IS" },
     legalForm: "srl", vatRegistered: true, tradeRegistryNumber: "J22/123/2020", iban: "RO49AAAA1B31007593840000",
-    bankName: "Banca Română", socialCapital: "1000.00", branding: null },
+    bankName: "Banca Română", phone: "", email: "", web: "", socialCapital: "1000.00", branding: null },
   customer: { name: "Client SRL", fiscalIdentifier: "87654329", partyType: "company", vatRegistered: true, address: { countryCode: "RO", city: "Iași", street: "Strada 2", county: "RO-IS" } },
   lines: [{ description: "Servicii", quantity: "1", unitPrice: "100", unitOfMeasure: { code: "HUR", name: "oră" },
     vatRate: "21", vatCategoryCode: "S", vatExemptionReason: null,

@@ -39,6 +39,9 @@ export interface RenderableIssuer extends RenderableParty {
   readonly iban: string
   readonly bankName: string
   readonly socialCapital: string
+  readonly phone: string
+  readonly email: string
+  readonly web: string
   readonly branding: {
     readonly text: string | null
     readonly image: { readonly pngBase64: string; readonly width: number; readonly height: number } | null

@@ -122,7 +122,7 @@ void test("dueDate contracts accept absent, null, or string input and encode exp
   assert.equal(Schema.encodeSync(S.Proforma)({ ...draft, id: "proforma-1", sourceDraftId: "draft-1",
     convertedDraftId: null, convertedInvoiceId: null,
     number: 1, issuedAt: "2026-09-01T00:00:00.000Z", actorId: "user-1", issuer: { name: "Furnizor", fiscalIdentifier: "12345674", vatRegistered: false, branding: null,
-      legalForm: "srl", tradeRegistryNumber: "J22/123/2020", iban: "RO49AAAA1B31007593840000", bankName: "Banca", socialCapital: "1000.00",
+      legalForm: "srl", tradeRegistryNumber: "J22/123/2020", iban: "RO49AAAA1B31007593840000", bankName: "Banca", phone: "", email: "", web: "", socialCapital: "1000.00",
       address: { countryCode: "RO", city: "Iași", street: "Strada 2", county: "RO-IS" } } }).convertedDraftId, null)
 })
 
@@ -161,7 +161,7 @@ void test("supply date is optional on draft and conversion input, null on a draf
 void test("issuer VAT status is required on document responses but absent from issuer configuration", () => {
   const company = {
     name: "Furnizor SRL", fiscalIdentifier: "12345674", legalForm: "srl" as const,
-    tradeRegistryNumber: "J22/123/2020", iban: "RO49AAAA1B31007593840000", bankName: "Banca", socialCapital: "1000.00",
+    tradeRegistryNumber: "J22/123/2020", iban: "RO49AAAA1B31007593840000", bankName: "Banca", phone: "", email: "", web: "", socialCapital: "1000.00",
     address: { countryCode: "RO", city: "Iași", street: "Strada 2", county: "RO-IS" },
   }
   assert.doesNotThrow(() => Schema.decodeUnknownSync(S.IssuerInput)({

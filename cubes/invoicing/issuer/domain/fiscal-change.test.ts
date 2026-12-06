@@ -13,7 +13,7 @@ const nonVat = (effectiveFrom: string): VatChange => ({ registered: false, effec
 const issuer = (change: VatChange, fiscalIdentifier = "12345674"): IssuerProfile => ({
   organizationId: "org-1", name: "Emitent SRL", fiscalIdentifier,
   address: { countryCode: "RO", city: "Iași", street: "Strada 1", county: "RO-IS" },
-  legalForm: "srl", tradeRegistryNumber: "", iban: "", bankName: "", socialCapital: "",
+  legalForm: "srl", tradeRegistryNumber: "", iban: "", bankName: "", phone: "", email: "", web: "", socialCapital: "",
   defaultCurrency: "RON", defaultPaymentTermDays: 15, branding: null,
   vatConfigurations: scheduleVatRegistration([], change),
 })

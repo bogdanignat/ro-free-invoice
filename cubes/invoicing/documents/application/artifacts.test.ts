@@ -38,6 +38,7 @@ const invoice: RenderableInvoice = {
     socialCapital: "200.00",
     iban: "",
     bankName: "",
+    phone: "", email: "", web: "",
   },
   customer: {
     partyType: "company",

@@ -9,7 +9,7 @@ import type { ConfigureIssuerInput } from "../domain/issuer.ts"
 import type { BrandingNormalizer } from "./ports.ts"
 import { validateDate } from "../../domain/validation.ts"
 import { normalizeBrandingText, validateIssuerProfile } from "../domain/validation.ts"
-import { normalizeIssuerDetails } from "../domain/issuer-details.ts"
+import { normalizeIssuerContact, normalizeIssuerDetails } from "../domain/issuer-details.ts"
 import { decodeStrictBase64, validateCanonicalImage } from "../domain/branding.ts"
 import { romanianVatRates } from "../domain/vat-catalogue.ts"
 import { saveIssuerProfile, type IssuerSaveDependencies } from "./issuer-save.ts"
@@ -40,7 +40,8 @@ export const createIssuerOperations = (
       : decodeStrictBase64(input.branding.image.dataBase64))
     yield* checked(() => { validateDate(input.vatChange.effectiveFrom, "vatChange.effectiveFrom") })
     const details = yield* checked(() => normalizeIssuerDetails(input))
-    const profile = { ...copyParty(input), ...details, organizationId: context.organization.id,
+    const contact = yield* checked(() => normalizeIssuerContact(input))
+    const profile = { ...copyParty(input), ...details, ...contact, organizationId: context.organization.id,
       defaultCurrency: input.defaultCurrency, defaultPaymentTermDays: input.defaultPaymentTermDays, branding: null }
     yield* checked(() => { validateIssuerProfile(profile) })
     if (input.branding !== null && text === null && rawImage === null) {

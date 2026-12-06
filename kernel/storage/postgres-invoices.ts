@@ -4,7 +4,7 @@ import { moneyValue, optionalMoneyValue } from "./postgres-money.ts"
 import { addressColumns, addressValues, booleanValue, firstRow } from "./postgres-rows.ts"
 import { fragments, insertStatement, pairs, rowsWanted } from "./postgres-sql.ts"
 import { breakdownColumns, breakdownValues, saveLines, vatTreatment } from "./postgres-document-lines.ts"
-import { issuerColumns, withoutIssuerBranding } from "./postgres-document-parties.ts"
+import { issuerColumns, issuerContactValues, withoutIssuerBranding } from "./postgres-document-parties.ts"
 import { documentKeyset, sourceColumns, sourceFilter, sourceValues } from "./postgres-document-query.ts"
 import { issuedInvoiceFrom } from "./postgres-document-rows.ts"
 import type { TransactionClient } from "./postgres-transaction.ts"
@@ -39,7 +39,8 @@ export const invoicesTransactionAdapter = (client: TransactionClient): InvoicesT
       invoice.series, invoice.number, invoice.issueDate, invoice.dueDate, invoice.supplyDate, invoice.issuedAt, invoice.currency,
       invoice.issuer.name, invoice.issuer.fiscalIdentifier, ...addressValues(invoice.issuer.address),
       invoice.issuer.legalForm, invoice.issuer.tradeRegistryNumber, invoice.issuer.iban,
-      invoice.issuer.bankName, optionalMoneyValue(invoice.issuer.socialCapital), booleanValue(invoice.issuer.vatRegistered),
+      invoice.issuer.bankName, optionalMoneyValue(invoice.issuer.socialCapital),
+      ...issuerContactValues(invoice.issuer), booleanValue(invoice.issuer.vatRegistered),
       invoice.issuer.branding === null ? null : JSON.stringify(invoice.issuer.branding),
       invoice.customer.name, invoice.customer.fiscalIdentifier, invoice.customer.partyType,
       ...addressValues(invoice.customer.address), booleanValue(invoice.customer.vatRegistered),

@@ -73,7 +73,8 @@ const withoutIssuerBranding = <Document extends IssuedInvoice | Proforma>(docume
   const issuer = { name: document.issuer.name, fiscalIdentifier: document.issuer.fiscalIdentifier,
     address: structuredClone(document.issuer.address), legalForm: document.issuer.legalForm, vatRegistered: document.issuer.vatRegistered,
     tradeRegistryNumber: document.issuer.tradeRegistryNumber, socialCapital: document.issuer.socialCapital,
-    iban: document.issuer.iban, bankName: document.issuer.bankName }
+    iban: document.issuer.iban, bankName: document.issuer.bankName,
+    phone: document.issuer.phone, email: document.issuer.email, web: document.issuer.web }
   return { ...document, issuer }
 }
 

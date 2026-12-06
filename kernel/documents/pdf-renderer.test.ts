@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { createHash } from "node:crypto"
 import test from "node:test"
 
 import { Effect } from "effect"
@@ -30,6 +31,7 @@ const invoice: RenderableInvoice = {
     tradeRegistryNumber: "J22/123/2020",
     iban: "RO49AAAA1B31007593840000",
     bankName: "Banca Română",
+    phone: "", email: "", web: "",
     socialCapital: "1000.00",
     name: "Știință și Tehnică SRL",
     fiscalIdentifier: "12345674",
@@ -361,4 +363,15 @@ void test("prints the supply date under the issue date only on an invoice delive
   assert.deepEqual(same?.bytes, plain?.bytes)
   assert.notDeepEqual(earlier?.bytes, plain?.bytes)
   assert.equal(earlier?.templateVersion, invoiceTemplateVersion)
+})
+
+void test("an issuer contact prints after the IBAN, and a document without one renders byte for byte as before", async () => {
+  assert.deepEqual(issuerLegalLines({ ...invoice.issuer, phone: "+40 232 123 456", email: "contact@exemplu.ro", web: "https://exemplu.ro" }).slice(-3),
+    ["Telefon: +40 232 123 456", "Email: contact@exemplu.ro", "Web: https://exemplu.ro"])
+  assert.deepEqual(issuerLegalLines({ ...invoice.issuer, email: "contact@exemplu.ro" }).slice(-2), ["IBAN: RO49AAAA1B31007593840000", "Email: contact@exemplu.ro"])
+  const renderer = createPdfRenderer()
+  const digest = async (document: RenderableInvoice) => createHash("sha256").update((await Effect.runPromise(renderer.render(document))).bytes).digest("hex")
+  // Digest of this fixture rendered before the contact existed (kernel at 213d558); a layout change must not move it.
+  assert.equal(await digest(invoice), "d00d129884a418c7727bb365f0ae3bcf80f7d855a628a12e352a05926b8109d0")
+  assert.notEqual(await digest({ ...invoice, issuer: { ...invoice.issuer, phone: "0232123456" } }), await digest(invoice))
 })

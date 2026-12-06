@@ -41,6 +41,7 @@ void test("resolves exactly one effective-dated issuer tax configuration", () =>
     socialCapital: "200.00",
     iban: "",
     bankName: "",
+    phone: "", email: "", web: "",
     defaultCurrency: "RON",
     defaultPaymentTermDays: 15,
     branding: null,

@@ -47,6 +47,29 @@ export const normalizeIssuerDetails = (input: CompanyDetails): CompanyDetails =>
   return { legalForm, tradeRegistryNumber, iban, bankName, socialCapital }
 }
 
+type Contact = Pick<IssuerCompanySnapshot, "phone" | "email" | "web">
+const CONTACT_MAX = 100
+const contactPatterns = {
+  phone: /^[0-9 +./()-]+$/u,
+  email: /^[^\s@,;<>]+@[^\s@,;<>.]+(?:\.[^\s@,;<>.]+)+$/u,
+  web: /^https?:\/\/[\p{L}\p{N}][^\s@/?#\\]*(?:[/?#]\S*)?$/iu,
+}
+const contactIssues = { phone: issue.phoneInvalid, email: issue.emailInvalid, web: issue.webInvalid }
+const digitCount = (value: string): number => value.replace(/\D/gu, "").length
+
+/** Written only through the profile save: stored and issued snapshots are never re-checked, so old documents keep reading. */
+export const normalizeIssuerContact = (input: Partial<Contact>): Contact => {
+  const normalized = { phone: "", email: "", web: "" }
+  for (const field of ["phone", "email", "web"] as const) {
+    const value = text(input[field] ?? "", field).trim()
+    if (value === "") continue
+    if (Array.from(value).length > CONTACT_MAX || /[\p{C}\p{Zl}\p{Zp}]/u.test(value) || !contactPatterns[field].test(value)
+      || (field === "phone" && (digitCount(value) < 7 || digitCount(value) > 15))) return fail(contactIssues[field]())
+    normalized[field] = value
+  }
+  return normalized
+}
+
 // Validate the stored snapshot itself; never substitute today's issuer when
 // converting a proforma or correcting a previously issued invoice.
 export const validateIssuerForIssuance = (issuer: CompanyDetails): void => {

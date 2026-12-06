@@ -13,7 +13,10 @@ export interface RawIssuerBranding { readonly text: string | null; readonly imag
 export type VatChange =
   | { readonly registered: true; effectiveFrom: string; readonly nonVatBasis?: never }
   | { readonly registered: false; effectiveFrom: string; readonly nonVatBasis: "article_310" }
-export type ConfigureIssuerInput = Omit<IssuerProfile, "organizationId" | "branding" | "vatConfigurations"> & {
+type IssuerContact = "phone" | "email" | "web"
+// The contact keys are optional on input (absent = ""), so clients written before them keep working.
+export type ConfigureIssuerInput = Omit<IssuerProfile, "organizationId" | "branding" | "vatConfigurations" | IssuerContact>
+  & Partial<Pick<IssuerProfile, IssuerContact>> & {
   readonly branding: RawIssuerBranding | null
   readonly vatChange: VatChange
 }

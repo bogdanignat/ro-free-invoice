@@ -4,7 +4,7 @@ import { moneyValue, optionalMoneyValue } from "./postgres-money.ts"
 import { addressColumns, addressValues, booleanValue } from "./postgres-rows.ts"
 import { insertStatement, pairs } from "./postgres-sql.ts"
 import { breakdownColumns, breakdownValues, saveLines, vatTreatment } from "./postgres-document-lines.ts"
-import { issuerColumns } from "./postgres-document-parties.ts"
+import { issuerColumns, issuerContactValues } from "./postgres-document-parties.ts"
 import { sourceColumns, sourceValues } from "./postgres-document-query.ts"
 import type { TransactionClient } from "./postgres-transaction.ts"
 
@@ -30,7 +30,8 @@ export const saveProforma = (client: TransactionClient, proforma: Proforma) =>
       proforma.series, proforma.number, proforma.issueDate, proforma.dueDate, proforma.issuedAt, proforma.currency,
       proforma.issuer.name, proforma.issuer.fiscalIdentifier, ...addressValues(proforma.issuer.address),
       proforma.issuer.legalForm, proforma.issuer.tradeRegistryNumber, proforma.issuer.iban,
-      proforma.issuer.bankName, optionalMoneyValue(proforma.issuer.socialCapital), booleanValue(proforma.issuer.vatRegistered),
+      proforma.issuer.bankName, optionalMoneyValue(proforma.issuer.socialCapital),
+      ...issuerContactValues(proforma.issuer), booleanValue(proforma.issuer.vatRegistered),
       proforma.issuer.branding === null ? null : JSON.stringify(proforma.issuer.branding),
       proforma.customer.partyType, proforma.customer.name, proforma.customer.fiscalIdentifier,
       ...addressValues(proforma.customer.address), booleanValue(proforma.customer.vatRegistered),

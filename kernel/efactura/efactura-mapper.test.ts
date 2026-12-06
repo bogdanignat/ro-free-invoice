@@ -28,6 +28,7 @@ const issuer = {
   tradeRegistryNumber: "J22/123/2020",
   iban: "RO49AAAA1B31007593840000",
   bankName: "Banca Exemplu",
+  phone: "", email: "", web: "",
   socialCapital: "200.00",
   name: "Exemplu Software SRL",
   fiscalIdentifier: "12345674",

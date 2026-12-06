@@ -12,5 +12,11 @@
       "ALTER TABLE issuers DROP CONSTRAINT issuers_legal_form_valid",
       "ALTER TABLE issuers ADD CONSTRAINT issuers_legal_form_valid CHECK(legal_form IN('srl','sa','sca','snc','scs','pfa','ii','if','other'))"
     ]
+  },
+  {
+    "name": "issuer-003-contact",
+    "statements": [
+      "ALTER TABLE issuers ADD COLUMN phone TEXT NOT NULL DEFAULT '',ADD COLUMN email TEXT NOT NULL DEFAULT '',ADD COLUMN web TEXT NOT NULL DEFAULT ''"
+    ]
   }
 ]

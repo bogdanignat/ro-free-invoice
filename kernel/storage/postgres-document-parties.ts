@@ -22,7 +22,8 @@ export const issuerCompanyDetailsFrom = (value: Row, prefix: string, issued = tr
     if (stored[name] !== normalized[name]) throw new Error(`invalid stored issuer ${name}`)
   }
   if (issued) validateIssuerForIssuance(normalized)
-  return { ...partyFrom(value, prefix), ...normalized }
+  // Contact is checked when the profile is saved; a stored value is read as it is, so old documents keep reading.
+  return { ...partyFrom(value, prefix), ...normalized, phone: field("phone"), email: field("email"), web: field("web") }
 }
 
 export const issuerCompanyFrom = (value: Row, prefix: string) => ({
@@ -60,6 +61,7 @@ export const withoutIssuerBranding = (document: IssuedInvoice | Proforma) => {
     address: structuredClone(document.issuer.address), legalForm: document.issuer.legalForm,
     tradeRegistryNumber: document.issuer.tradeRegistryNumber, iban: document.issuer.iban,
     bankName: document.issuer.bankName, socialCapital: document.issuer.socialCapital,
+    phone: document.issuer.phone, email: document.issuer.email, web: document.issuer.web,
     vatRegistered: document.issuer.vatRegistered,
   }
   return { ...document, issuer }
@@ -67,5 +69,8 @@ export const withoutIssuerBranding = (document: IssuedInvoice | Proforma) => {
 
 export const issuerColumns = (prefix = "issuer_"): ReadonlyArray<string> => [
   `${prefix}legal_form`, `${prefix}trade_registry_number`, `${prefix}iban`,
-  `${prefix}bank_name`, `${prefix}social_capital`,
+  `${prefix}bank_name`, `${prefix}social_capital`, `${prefix}phone`, `${prefix}email`, `${prefix}web`,
 ]
+
+export const issuerContactValues = (issuer: Pick<IssuedInvoice["issuer"], "phone" | "email" | "web">) =>
+  [issuer.phone, issuer.email, issuer.web]

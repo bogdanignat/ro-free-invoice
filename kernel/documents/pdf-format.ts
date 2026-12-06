@@ -54,4 +54,7 @@ export const issuerLegalLines = (issuer: RenderableDocument["issuer"]): Readonly
   issuer.socialCapital === "" ? "" : `${issuer.legalForm === "sa" || issuer.legalForm === "sca" ? "Capital social subscris și vărsat" : "Capital social"}: ${formatAmount(issuer.socialCapital)} RON`,
   issuer.bankName === "" ? "" : `Bancă: ${issuer.bankName}`,
   issuer.iban === "" ? "" : `IBAN: ${issuer.iban}`,
+  issuer.phone === "" ? "" : `Telefon: ${issuer.phone}`,
+  issuer.email === "" ? "" : `Email: ${issuer.email}`,
+  issuer.web === "" ? "" : `Web: ${issuer.web}`,
 ].filter((line) => line !== "")
