@@ -2,8 +2,9 @@ import { HttpApiEndpoint, type HttpApiGroup, OpenApi } from "@effect/platform"
 
 import { body, conflict, id, invoicingBase, notFound, validation } from "./http-api-shared.ts"
 import {
-  EFacturaReceivedArchive, EFacturaReceivedDetail, EFacturaReceivedFetch, EFacturaReceivedStatus, EFacturaReceivedSummary,
+  EFacturaReceivedArchive, EFacturaReceivedDetail, EFacturaReceivedFetch, EFacturaReceivedPdf, EFacturaReceivedStatus, EFacturaReceivedSummary,
 } from "./schema-efactura-received.ts"
+import { ReceivedPdfUnavailableError } from "./schema-errors-session.ts"
 import { PageQuery, pageOf } from "./schema-primitives.ts"
 
 const fetchDescription = [
@@ -24,6 +25,9 @@ export const efacturaReceivedEndpoints = {
     .addSuccess(EFacturaReceivedDetail))),
   downloadEFacturaReceivedArchive: invoicingBase(notFound(HttpApiEndpoint.get("downloadEFacturaReceivedArchive")`/efactura/received/${id}/archive`
     .addSuccess(EFacturaReceivedArchive))).annotate(OpenApi.Description, "ANAF's ZIP exactly as it came, read or not."),
+  downloadEFacturaReceivedPdf: invoicingBase(conflict(notFound(HttpApiEndpoint.get("downloadEFacturaReceivedPdf")`/efactura/received/${id}/pdf`
+    .addSuccess(EFacturaReceivedPdf).addError(ReceivedPdfUnavailableError))))
+    .annotate(OpenApi.Description, "The PDF of a read invoice, made on request by ANAF's public service and never stored. 409 if unreadable; 503 if ANAF gives none."),
 } as const
 
 /** Adds the received-invoice routes to the e-Factura plugin's group. */
@@ -32,5 +36,5 @@ export const withReceived = <E extends HttpApiEndpoint.HttpApiEndpoint.Any, R>(
 ) => {
   const t = efacturaReceivedEndpoints
   return group.add(t.requestEFacturaReceivedFetch).add(t.getEFacturaReceivedStatus).add(t.listEFacturaReceived).add(t.getEFacturaReceived)
-    .add(t.downloadEFacturaReceivedArchive)
+    .add(t.downloadEFacturaReceivedArchive).add(t.downloadEFacturaReceivedPdf)
 }

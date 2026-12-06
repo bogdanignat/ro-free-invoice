@@ -4,6 +4,7 @@ import test from "node:test"
 import { Effect } from "effect"
 
 import { ORG } from "../efactura/anaf/connection.test-support.ts"
+import { FAKE_PDF } from "../efactura/anaf/fake-anaf.test-support.ts"
 import { BROKEN_ZIP, FIXTURE_ZIP, RECEIVE, receivedRig, receivedZip, type ReceivedRig } from "../efactura/dispatch/received.test-support.ts"
 import { serve, type Reply, type Served } from "../http/plugins-http.test-support.ts"
 import { allPlugins } from "../plugins.ts"
@@ -31,9 +32,9 @@ const fetchOf = (status: Body) => status.fetch as Body
 const itemsOf = (page: Body) => page.items as ReadonlyArray<Body>
 const withoutDueDate = (xml: string) => xml.replace(/<cbc:DueDate>[^<]*<\/cbc:DueDate>/u, "")
 
-/** The archive route answered as bytes, with the headers that matter for a download. */
-const download = async (server: Served, id: string) => {
-  const reply = await fetch(`${server.origin}/api/efactura/received/${id}/archive`, { headers: { cookie: server.cookie, origin: server.origin } })
+/** The archive (or PDF) route answered as bytes, with the headers that matter for a download. */
+const download = async (server: Served, id: string, route: "archive" | "pdf" = "archive") => {
+  const reply = await fetch(`${server.origin}/api/efactura/received/${id}/${route}`, { headers: { cookie: server.cookie, origin: server.origin } })
   const header = (name: string) => reply.headers.get(name)
   return { status: reply.status, bytes: Buffer.from(await reply.arrayBuffer()),
     type: header("content-type"), disposition: header("content-disposition"), cache: header("cache-control") }
@@ -142,6 +143,66 @@ void test("another organization or environment reads nothing of it: empty list a
       assert.deepEqual(await Effect.runPromise(createPostgresReceivedStore(fixture.pool, "prod").transaction((t) => Effect.all([
         t.latestFetch(prod), t.listReceived(prod, { limit: 10 }), t.findReceived(prod, "4000000001"), t.readArchive(prod, "4000000001")]))),
       [undefined, [], undefined, undefined], "the other environment reads nothing either")
+    } finally {
+      await Promise.all([other.close(), unread.close()])
+    }
+  }))
+
+/** The fixture's invoice turned into a credit note: root, namespace, type code 381 and its line. */
+const asCreditNote = (xml: string): string => xml.replaceAll("Invoice-2", "CreditNote-2")
+  .replace(/(<\/?)Invoice\b/g, "$1CreditNote")
+  .replace(/<cbc:InvoiceTypeCode>\d+<\/cbc:InvoiceTypeCode>/, "<cbc:CreditNoteTypeCode>381</cbc:CreditNoteTypeCode>")
+  .replace(/(<\/?cac:)InvoiceLine\b/g, "$1CreditNoteLine")
+  .replace(/(<\/?cbc:)InvoicedQuantity\b/g, "$1CreditedQuantity")
+const creditNoteZip = receivedZip("NC-1", asCreditNote)
+const transformCalls = (rig: ReceivedRig) => rig.fake.calls.filter(({ operation }) => operation === "transformare")
+
+void test("the PDF is ANAF's, made on request without a token: FACT1 for an invoice, FCN for a credit note", () =>
+  withRig("efr_api_pdf", async (rig) => {
+    await rig.connect()
+    rig.fake.receive([{ id: "4000000001", zip: FIXTURE_ZIP }, { id: "4000000003", zip: creditNoteZip }])
+    bodyOf(await requested(rig), 202)
+    rig.dispatcher()
+    await completed(rig)
+    assert.equal(bodyOf(await rig.server.call("GET", "/api/efactura/received/4000000003")).readable, true, "the credit note is read")
+
+    const pdf = await download(rig.server, "4000000001", "pdf")
+    assert.deepEqual([pdf.status, pdf.type, pdf.disposition, pdf.cache],
+      [200, "application/pdf", "attachment; filename=\"efactura-primita-4000000001.pdf\"", "no-store"])
+    assert.deepEqual(pdf.bytes, FAKE_PDF)
+    assert.equal((await download(rig.server, "4000000003", "pdf")).status, 200)
+    assert.deepEqual(transformCalls(rig).map(({ path, authorization }) => [path, authorization]),
+      [["/prod/FCTEL/rest/transformare/FACT1/DA", undefined], ["/prod/FCTEL/rest/transformare/FCN/DA", undefined]])
+  }))
+
+void test("when ANAF gives no PDF the route is 503 received_pdf_unavailable, in Romanian and without ANAF's words", () =>
+  withRig("efr_api_pdf_refused", async (rig) => {
+    await rig.connect()
+    rig.fake.receive([{ id: "4000000001", zip: FIXTURE_ZIP }])
+    bodyOf(await requested(rig), 202)
+    rig.dispatcher()
+    await completed(rig)
+    for (const scenario of ["error_in_200", "server_error"] as const) {
+      rig.fake.answer("transformare", scenario)
+      const reply = await download(rig.server, "4000000001", "pdf")
+      assert.deepEqual([reply.status, JSON.parse(reply.bytes.toString("utf8"))], [503, { error: "received_pdf_unavailable",
+        message: "ANAF nu a putut genera PDF-ul acum. Încearcă mai târziu sau descarcă arhiva ZIP." }], scenario)
+    }
+  }))
+
+void test("the PDF route of another organization is 404 and without efactura:read 403, with no call to ANAF", () =>
+  withRig("efr_api_pdf_isolated", async (rig, fixture) => {
+    await rig.connect()
+    rig.fake.receive([{ id: "4000000001", zip: FIXTURE_ZIP }])
+    bodyOf(await requested(rig), 202)
+    rig.dispatcher()
+    await completed(rig)
+    const other = await serve(fixture, allPlugins, { settings: rig.settings, organizationId: "org-2" })
+    const unread = await serve(fixture, allPlugins, { settings: rig.settings, grants: (all) => all.filter((p) => p !== "efactura:read") })
+    try {
+      assert.equal((await download(other, "4000000001", "pdf")).status, 404)
+      assert.equal((await download(unread, "4000000001", "pdf")).status, 403)
+      assert.equal(transformCalls(rig).length, 0)
     } finally {
       await Promise.all([other.close(), unread.close()])
     }

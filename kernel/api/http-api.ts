@@ -8,6 +8,7 @@ import { documentEndpoints as x, sessionEndpoints as s } from "./http-endpoints-
 import { masterDataEndpoints as m } from "./http-endpoints-master-data.ts"
 import type { PluginSelection } from "../plugins.ts"
 import { providerErrors } from "./schema-company-lookup.ts"
+import { ReceivedPdfUnavailableError } from "./schema-errors-session.ts"
 
 export { CurrentRequest, CurrentSession } from "./api-context.ts"
 export type { BrowserPrincipal } from "./api-context.ts"
@@ -68,12 +69,14 @@ export const companyLookupHttpApi = HttpApi.make("application").add(withCompanyL
 
 /**
  * What `createApiHandler` encodes every failure with: the core contract plus the
- * provider errors, which only the company-lookup routes raise. They sit at the
- * API level of this value alone, so the documented contract (`activeHttpApi`)
- * lists them on those routes only.
+ * provider errors, which only the company-lookup routes raise, and the received
+ * PDF's, which only the e-Factura plugin raises. They sit at the API level of
+ * this value alone, so the documented contract (`activeHttpApi`) lists them on
+ * those routes only.
  */
 const [quota, pending, authFailed, unavailable] = providerErrors
 export const handlerHttpApi = applicationHttpApi.addError(quota).addError(pending).addError(authFailed).addError(unavailable)
+  .addError(ReceivedPdfUnavailableError)
 
 /** The contract this installation serves, for OpenAPI: the core plus the active plugins, in one invoicing group. */
 export const activeHttpApi = (plugins: PluginSelection) => {

@@ -14,6 +14,8 @@ export interface ReceivedRow {
   readonly label: string
   /** The link's accessible name, unique in the list: two suppliers may use the same number. */
   readonly linkName: string
+  /** The row's PDF button's accessible name; null for an unreadable one, which has no PDF. */
+  readonly pdfName: string | null
   readonly kindLabel: string | null
   readonly supplierName: string
   readonly supplierCif: string
@@ -62,7 +64,7 @@ export const projectReceivedRow = (summary: ReceivedSummary): ReceivedRow => {
   const common = { key: summary.messageId, href: receivedDetailHref(summary.messageId) }
   if (!summary.readable) {
     return {
-      ...common, label: `Mesaj SPV ${summary.messageId}`, linkName: `Mesaj SPV ${summary.messageId}, necitit`, kindLabel: null,
+      ...common, label: `Mesaj SPV ${summary.messageId}`, linkName: `Mesaj SPV ${summary.messageId}, necitit`, pdfName: null, kindLabel: null,
       supplierName: DASH, supplierCif: DASH, issueDate: DASH, dueDate: DASH, total: DASH, vat: DASH, currency: DASH,
       readable: false, readLabel: "Necitită", notes: [unreadableText(summary.reason)],
     }
@@ -71,6 +73,7 @@ export const projectReceivedRow = (summary: ReceivedSummary): ReceivedRow => {
   const kind = receivedKindLabel(listing.kind)
   return {
     ...common, label: listing.number, linkName: `${kind} ${listing.number} de la ${listing.supplierName}`,
+    pdfName: `Descarcă PDF ${kind} ${listing.number} de la ${listing.supplierName}`,
     kindLabel: listing.kind === "credit_note" ? kind : null,
     supplierName: listing.supplierName, supplierCif: listing.supplierCif, issueDate: listing.issueDate,
     dueDate: summary.dueDate ?? DASH, total: formatAmount(listing.payable), vat: formatAmount(listing.taxTotal),

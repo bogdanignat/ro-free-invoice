@@ -761,6 +761,7 @@ in the background.
 | `GET /api/efactura/received?limit=&cursor=` | `efactura:read` | newest first in the SPV (`data_creare`, then the id): the list columns of a read invoice, its due date when it has one and the codes of its warnings, or why it is unreadable |
 | `GET /api/efactura/received/{id}` | `efactura:read` | the whole normalized document (`content`) and its `warnings`, or the reason; with ANAF's id and `data_creare` |
 | `GET /api/efactura/received/{id}/archive` | `efactura:read` | ANAF's ZIP byte for byte, read or not, as `efactura-primita-<id>.zip`; `no-store` like every API answer |
+| `GET /api/efactura/received/{id}/pdf` | `efactura:read` | the PDF of a read invoice as `efactura-primita-<id>.pdf`: made on each request by ANAF's public XML to PDF service (`POST https://webservicesp.anaf.ro/prod/FCTEL/rest/transformare/{FACT1\|FCN}/DA`, no token, the same in both environments) from the stored ZIP's XML, never stored; `409 efactura_received_unreadable` for an unreadable one (no call), `503 received_pdf_unavailable` when ANAF gives no `%PDF-` answer with status 200. At most 2 PDF requests per organization are in flight in one process (`kernel/efactura/anaf/pdf-limit.ts`); one more is the same 503 at once, before the ZIP is read or ANAF is called |
 
 ## What is still unverified
 

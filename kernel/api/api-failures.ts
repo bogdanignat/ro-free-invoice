@@ -4,7 +4,11 @@ import type { DocumentsFailure } from "../../cubes/invoicing/documents/index.ts"
 import type { InvoicingFailure, IssueDetail } from "../../cubes/invoicing/index.ts"
 import type { VatRegistryUnavailable } from "../../cubes/invoicing/issuer/index.ts"
 import type { PaymentsFailure } from "../../cubes/invoicing/payments/index.ts"
+import type { ReceivedPdfUnavailable } from "../efactura/anaf/transform-gateway.ts"
 import { logInternalFailure } from "../failure-log.ts"
+
+/** Shown as is: never what ANAF said. */
+const RECEIVED_PDF_UNAVAILABLE = "ANAF nu a putut genera PDF-ul acum. Încearcă mai târziu sau descarcă arhiva ZIP."
 
 type Wire =
   | { readonly error: "AuthenticationRequired" | "OrganizationContextMissing" | "PermissionDenied" | "DocumentsPermissionDenied" }
@@ -14,8 +18,9 @@ type Wire =
     | "DocumentPersistenceFailure" | "DocumentRenderingFailure" | "internal_failure" }
   | { readonly error: "DomainConflict"; readonly code: string; readonly message?: string }
   | { readonly error: "vat_registry_unavailable" }
+  | { readonly error: "received_pdf_unavailable"; readonly message: string }
   | { readonly error: "ProviderFailure"; readonly reason: ProviderFailureReason; readonly message: string; readonly retryAfterSeconds?: number }
-export type ApiFailure = InvoicingFailure | PaymentsFailure | DocumentsFailure | CompanyLookupFailure | VatRegistryUnavailable
+export type ApiFailure = InvoicingFailure | PaymentsFailure | DocumentsFailure | CompanyLookupFailure | VatRegistryUnavailable | ReceivedPdfUnavailable
 type WireTag = Wire["error"]
 type Allowed<T extends WireTag> = Extract<Wire, { readonly error: T }> | { readonly error: "internal_failure" }
 
@@ -38,6 +43,7 @@ const toWire = (failure: ApiFailure): Wire => {
       ...(publicConflictMessages.has(failure.code) ? { message: failure.message } : {}) }
     case "RenderingFailure": return { error: "internal_failure" }
     case "VatRegistryUnavailable": return { error: "vat_registry_unavailable" }
+    case "ReceivedPdfUnavailable": return { error: "received_pdf_unavailable", message: RECEIVED_PDF_UNAVAILABLE }
     case "ProviderFailure": return { error: "ProviderFailure", reason: failure.reason, message: providerMessages[failure.reason],
       ...(failure.retryAfterSeconds === undefined ? {} : { retryAfterSeconds: failure.retryAfterSeconds }) }
     case "AuthenticationRequired":

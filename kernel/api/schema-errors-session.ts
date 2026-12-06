@@ -40,6 +40,9 @@ export const ArtifactConflictError = tagged(409, "ArtifactConflict")
 export const VatRegistryUnavailableError = Schema.Struct({ error: Schema.Literal("vat_registry_unavailable") }).annotations(
   HttpApiSchema.annotations({ status: 503, description: "The ANAF VAT registry did not answer; the fiscal change was not saved. Retry later." }),
 )
+export const ReceivedPdfUnavailableError = Schema.Struct({ error: Schema.Literal("received_pdf_unavailable"), message: Schema.String }).annotations(
+  HttpApiSchema.annotations({ status: 503, description: "ANAF's PDF service gave no PDF. Retry later or download the ZIP." }),
+)
 export const PayloadTooLargeError = tagged(413, "request_body_too_large")
 export const TooManyAttemptsError = Schema.Struct({ error: Schema.Literal("too_many_attempts") }).annotations(
   HttpApiSchema.annotations({ status: 429, description: "Authentication cooldown is active. Retry-After is an integer delay of 1-30 seconds." }),

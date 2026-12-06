@@ -15,6 +15,8 @@ export interface EFacturaReceivedClient {
   readonly list: (page: PageRequest | undefined, signal: AbortSignal) => Promise<Page<ReceivedSummary>>
   readonly detail: (id: string, signal: AbortSignal) => Promise<ReceivedDetail>
   readonly archive: (id: string) => Promise<Blob>
+  /** ANAF's PDF of a read invoice, made on request. */
+  readonly pdf: (id: string) => Promise<Blob>
   readonly status: (signal: AbortSignal) => Promise<ReceivedStatus>
   readonly requestFetch: (csrfToken: string) => Promise<ReceivedFetch>
 }
@@ -31,6 +33,7 @@ export const createEFacturaReceivedClient = (transport: BrowserTransport): EFact
   list: async (page, signal) => decodeReceivedPage(await transport.json(paged(BASE, page), { signal })),
   detail: async (id, signal) => decodeReceivedDetail(await transport.json(`${BASE}/${encoded(id)}`, { signal })),
   archive: (id) => transport.binary(`${BASE}/${encoded(id)}/archive`, { accept: "application/zip" }),
+  pdf: (id) => transport.binary(`${BASE}/${encoded(id)}/pdf`, { accept: "application/pdf" }),
   status: async (signal) => decodeReceivedStatus(await transport.json(`${BASE}/status`, { signal })),
   requestFetch: async (csrfToken) => decodeReceivedFetch(await transport.json(`${BASE}/fetches`, { method: "POST", body: {}, csrfToken })),
 })

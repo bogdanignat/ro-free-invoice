@@ -59,5 +59,6 @@ export const efacturaGroup = (runtime: ApiRuntime, use: UseServices) => {
     .handle("getEFacturaReceivedStatus", received.status)
     .handle("listEFacturaReceived", received.list)
     .handle("getEFacturaReceived", received.detail)
-    .handleRaw("downloadEFacturaReceivedArchive", received.archive))
+    .handleRaw("downloadEFacturaReceivedArchive", received.archive)
+    .handleRaw("downloadEFacturaReceivedPdf", received.pdf))
 }

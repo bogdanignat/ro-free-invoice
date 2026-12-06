@@ -25,4 +25,5 @@ export {
   DocumentsPermissionDeniedError, CsrfError, OriginForbiddenError, ResourceNotFoundError, DocumentNotFoundError,
   DomainConflictError, ArtifactConflictError, PayloadTooLargeError, TooManyAttemptsError, InvoicingInternalError,
   DocumentsInternalError, SessionInternalError, BusinessUnavailableError, ReadinessError, VatRegistryUnavailableError,
+  ReceivedPdfUnavailableError,
 } from "./schema-errors-session.ts"

@@ -16,7 +16,8 @@ const submissionRoutes = ["POST /api/invoices/:id/efactura/submission", "POST /a
   "GET /api/efactura/submissions/:id/response", "GET /api/efactura/submissions/:id/xml",
   "GET /api/efactura/submissions/:id/candidates", "POST /api/efactura/submissions/:id/link", "POST /api/efactura/submissions/:id/resubmit"]
 const receivedRoutes = ["POST /api/efactura/received/fetches", "GET /api/efactura/received/status", "GET /api/efactura/received",
-  "GET /api/efactura/received/:id", "GET /api/efactura/received/:id/archive"]
+  "GET /api/efactura/received/:id", "GET /api/efactura/received/:id/archive",
+  "GET /api/efactura/received/:id/pdf"]
 const inventory = [
   "GET /api/issuer", "PUT /api/issuer", "GET /api/document-series", "POST /api/document-series",
   "PUT /api/document-series/:documentType/:series/archived",
@@ -48,15 +49,15 @@ const efacturaRoutes = ["GET /api/invoices/:id/efactura.xml", "GET /api/correcti
 const companyLookupRoutes = ["GET /api/settings/company-lookup", "PUT /api/settings/company-lookup",
   "GET /api/company-lookup/availability", "POST /api/company-lookup/lookup", "POST /api/company-lookup/search"]
 
-void test("the contract with every plugin on exposes exactly the current 78 operations", () => {
+void test("the contract with every plugin on exposes exactly the current 79 operations", () => {
   const applicationRoutes: Array<{ readonly method: string, readonly operationId: string, readonly path: string }> = []
   HttpApi.reflect(activeHttpApi(allPlugins), { onGroup() {}, onEndpoint({ endpoint }) {
     applicationRoutes.push({ method: endpoint.method, operationId: endpoint.name, path: endpoint.path })
   } })
-  assert.equal(operationNames.length, 78)
-  assert.equal(new Set(operationNames).size, 78)
-  assert.equal(applicationRoutes.length, 78)
-  assert.equal(new Set(applicationRoutes.map((route) => route.operationId)).size, 78)
+  assert.equal(operationNames.length, 79)
+  assert.equal(new Set(operationNames).size, 79)
+  assert.equal(applicationRoutes.length, 79)
+  assert.equal(new Set(applicationRoutes.map((route) => route.operationId)).size, 79)
   assert.ok(operationNames.includes("listVatRegimes"))
   assert.deepEqual(applicationRoutes.map((route) => `${route.method} ${route.path}`).sort(), inventory)
   assert.equal(applicationRoutes.some((route) => route.path === "/api"), false)
@@ -361,7 +362,7 @@ void test("OpenAPI 3.1 mirrors paths, PDF encoding, and authentication metadata"
     for (const operation of Object.values(item)) {
       for (const [status, response] of Object.entries(operation.responses)) {
         const json = JSON.stringify(response)
-        for (const tag of ["ValidationFailure", "invalid_json", "invalid_credentials", "AuthenticationRequired", "PermissionDenied", "DocumentsPermissionDenied", "csrf_validation_failed", "origin_not_allowed", "ResourceNotFound", "DocumentNotFound", "DomainConflict", "ArtifactConflict", "request_body_too_large", "too_many_attempts", "PersistenceFailure", "DocumentPersistenceFailure", "DocumentRenderingFailure", "internal_failure", "OrganizationContextMissing", "not_ready", "ProviderFailure", "vat_registry_unavailable"]) {
+        for (const tag of ["ValidationFailure", "invalid_json", "invalid_credentials", "AuthenticationRequired", "PermissionDenied", "DocumentsPermissionDenied", "csrf_validation_failed", "origin_not_allowed", "ResourceNotFound", "DocumentNotFound", "DomainConflict", "ArtifactConflict", "request_body_too_large", "too_many_attempts", "PersistenceFailure", "DocumentPersistenceFailure", "DocumentRenderingFailure", "internal_failure", "OrganizationContextMissing", "not_ready", "ProviderFailure", "vat_registry_unavailable", "received_pdf_unavailable"]) {
           if (!json.includes(tag)) continue
           const statuses = tagStatuses.get(tag) ?? new Set<string>()
           statuses.add(status)
@@ -377,7 +378,7 @@ void test("OpenAPI 3.1 mirrors paths, PDF encoding, and authentication metadata"
     DocumentNotFound: ["404"], DomainConflict: ["409"], ArtifactConflict: ["409"],
     request_body_too_large: ["413"], too_many_attempts: ["429"], PersistenceFailure: ["500"], DocumentPersistenceFailure: ["500"],
     DocumentRenderingFailure: ["500"], internal_failure: ["500"], OrganizationContextMissing: ["503"],
-    not_ready: ["503"], ProviderFailure: ["429", "502", "503"], vat_registry_unavailable: ["503"],
+    not_ready: ["503"], ProviderFailure: ["429", "502", "503"], vat_registry_unavailable: ["503"], received_pdf_unavailable: ["503"],
   }
   for (const [tag, statuses] of Object.entries(expectedTagStatuses)) {
     assert.deepEqual([...tagStatuses.get(tag) ?? []].sort(), [...statuses].sort(), tag)

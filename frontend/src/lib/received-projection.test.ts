@@ -16,6 +16,7 @@ void test("a read invoice is a row of its columns, totals grouped but not rounde
   const row = projectReceivedRow(read())
   assert.deepEqual(row, {
     key: "4000000001", href: "/received/4000000001", label: "TEST 19", linkName: "Factură TEST 19 de la FURNIZOR TEST S.R.L.",
+    pdfName: "Descarcă PDF Factură TEST 19 de la FURNIZOR TEST S.R.L.",
     kindLabel: null, supplierName: "FURNIZOR TEST S.R.L.", supplierCif: "RO19999927", issueDate: "2026-10-23", dueDate: "2026-11-06",
     total: "1,210.00", vat: "210.00", currency: "EUR", readable: true, readLabel: "Citită", notes: [],
   })

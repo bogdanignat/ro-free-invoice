@@ -3,6 +3,7 @@ import { useMemo } from "react"
 
 import { useAuth } from "./auth-context.ts"
 import { receivedListQuery } from "./received-queries.ts"
+import { useReceivedPdf, type ReceivedPdfModel } from "./use-received-pdf.ts"
 import { retryAction } from "./use-document-detail.ts"
 import { useInvoicingClients } from "./use-invoicing-clients.ts"
 import { efacturaFailure } from "../lib/efactura-feedback.ts"
@@ -18,6 +19,7 @@ export interface ReceivedInvoicesModel {
   readonly hasMore: boolean
   readonly loadingMore: boolean
   readonly loadMore: () => void
+  readonly pdf: ReceivedPdfModel
 }
 
 /**
@@ -30,6 +32,7 @@ export const useReceivedInvoices = (): ReceivedInvoicesModel | undefined => {
   const auth = useAuth()
   const enabled = pluginActive(auth, "efactura")
   const { efacturaReceived } = useInvoicingClients()
+  const pdf = useReceivedPdf(efacturaReceived)
   const query = useInfiniteQuery(receivedListQuery(efacturaReceived, enabled))
   const rows = useMemo(() => query.data?.pages.flatMap((page) => page.items).map(projectReceivedRow), [query.data])
   if (!enabled) return undefined
@@ -41,5 +44,6 @@ export const useReceivedInvoices = (): ReceivedInvoicesModel | undefined => {
     hasMore: query.hasNextPage,
     loadingMore: query.isFetchingNextPage,
     loadMore: () => { void query.fetchNextPage() },
+    pdf,
   }
 }
