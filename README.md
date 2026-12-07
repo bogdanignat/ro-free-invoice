@@ -797,7 +797,9 @@ scope and in order, and `pnpm verify` (`gate:migrations`) refuses a locked migra
 that was edited, removed, renamed or moved, a locked scope that is gone and a migration
 inserted before a locked one. A schema change is a new migration at the end of the
 owning cube's scope, `<cube>-002-<description>` (then `-003-`, …), never an edit of a
-shipped one. Record it with `pnpm migrations:lock`, which only appends to the lock, and
+shipped one. The number is only a label (the ledger keys on the name) and a scope may
+skip one: `invoicing-004` and `efactura-submissions-002` are reserved and never used, so
+the next numbers are `invoicing-007` and `efactura-submissions-003`. Record it with `pnpm migrations:lock`, which only appends to the lock, and
 commit the lock with it. A migration:
 
 - brings a new `NOT NULL` column with a default or with its backfill in the same

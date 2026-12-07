@@ -132,7 +132,7 @@
     ]
   },
   {
-    "name": "invoicing-004-issuer-legal-forms",
+    "name": "invoicing-005-issuer-legal-forms",
     "statements": [
       "ALTER TABLE proformas DROP CONSTRAINT proformas_issuer_legal_form_valid",
       "ALTER TABLE proformas ADD CONSTRAINT proformas_issuer_legal_form_valid CHECK(issuer_legal_form IN('srl','sa','sca','snc','scs','pfa','ii','if','other'))",
@@ -143,7 +143,7 @@
     ]
   },
   {
-    "name": "invoicing-005-issuer-contact",
+    "name": "invoicing-006-issuer-contact",
     "statements": [
       "ALTER TABLE proformas ADD COLUMN issuer_phone TEXT NOT NULL DEFAULT '',ADD COLUMN issuer_email TEXT NOT NULL DEFAULT '',ADD COLUMN issuer_web TEXT NOT NULL DEFAULT ''",
       "ALTER TABLE issued_invoices ADD COLUMN issuer_phone TEXT NOT NULL DEFAULT '',ADD COLUMN issuer_email TEXT NOT NULL DEFAULT '',ADD COLUMN issuer_web TEXT NOT NULL DEFAULT ''",

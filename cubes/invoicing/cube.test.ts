@@ -27,6 +27,6 @@ void test("declares invoicing as the required parent cube with its tables and mi
     "audit_events",
   ])
   assert.deepEqual(invoicingMigrations.map(({ name }) => name), [
-    "invoicing-001-baseline", "invoicing-002-seal-issued-documents", "invoicing-003-supply-date", "invoicing-004-issuer-legal-forms", "invoicing-005-issuer-contact",
+    "invoicing-001-baseline", "invoicing-002-seal-issued-documents", "invoicing-003-supply-date", "invoicing-005-issuer-legal-forms", "invoicing-006-issuer-contact",
   ])
 })
