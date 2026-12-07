@@ -29,7 +29,8 @@ void test("archiving over a cookie session: CSRF, the settings permission, 400, 
       assert.deepEqual(await ok(call("PUT", archivePath("RFI"), { archived: true }), "archive"), invoiceSeries(true))
       assert.deepEqual(await ok(call("PUT", archivePath("RFI"), { archived: true }), "archive again"), invoiceSeries(true))
       assert.deepEqual((await call("GET", "/api/document-series")).body, [
-        invoiceSeries(true), { organizationId: "org-1", documentType: "proforma", series: "PRO", archived: false }])
+        { ...invoiceSeries(true), nextNumber: 1 },
+        { organizationId: "org-1", documentType: "proforma", series: "PRO", archived: false, nextNumber: 1 }])
       for (const body of [{ archived: "yes" }, { archived: 1 }, {}, []]) {
         assert.equal((await call("PUT", archivePath("RFI"), body)).status, 400, JSON.stringify(body))
       }

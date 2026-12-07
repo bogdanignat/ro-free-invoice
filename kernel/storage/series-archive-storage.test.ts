@@ -76,6 +76,19 @@ void test("a refusal takes no number, a storno stays in the archived series and 
   })
 })
 
+void test("the list previews the next number of each series, per document type, without taking it", async () => {
+  await withMigrated("series_next_number", async ({ pool, sql }) => {
+    const org = await numberingService(pool)
+    const previewed = async () => (await run(org.service.listDocumentSeries()))
+      .map((item) => `${item.documentType}:${item.series}:${String(item.nextNumber)}`)
+    const first = await run(org.invoice("2026-12-31"))
+    await run(org.storno(first.id, "2026-12-31"))
+    await run(org.proforma("2026-12-31"))
+    assert.deepEqual(await previewed(), ["invoice:FCT:3", "invoice:FCT2027:1", "proforma:FCT:2"])
+    assert.equal(await lastNumber(sql), 2)
+  })
+})
+
 /** A store whose transaction does its work and then waits, before committing and still holding the business lock. */
 const held = (store: InvoicingDependencies["store"]) => {
   let arrive = () => {}

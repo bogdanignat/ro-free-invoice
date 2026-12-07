@@ -1,23 +1,25 @@
 import { Effect } from "effect"
 
+import type { InvoicingTransaction } from "../../application/ports.ts"
 import { checked, missing, recordAuditEvent, type Authorize, type OperationDependencies } from "../../application/support.ts"
 import type { InvoicingFailure } from "../../contracts/failures.ts"
 import type { InvoicingPermissions } from "../../contracts/permissions.ts"
 import type { DocumentSeries } from "../../domain/invoice.ts"
 import type { ConfigureDocumentSeriesInput } from "../../domain/inputs.ts"
 import { validateDocumentSeries } from "../../domain/validation.ts"
+import type { ListedDocumentSeries, SeriesListingTransaction } from "./ports.ts"
 
 export type ArchiveDocumentSeriesInput = ConfigureDocumentSeriesInput & { readonly archived: boolean }
 
 export interface DocumentSeriesOperations {
   readonly addDocumentSeries: (input: ConfigureDocumentSeriesInput) => Effect.Effect<DocumentSeries, InvoicingFailure>
-  readonly listDocumentSeries: () => Effect.Effect<ReadonlyArray<DocumentSeries>, InvoicingFailure>
+  readonly listDocumentSeries: () => Effect.Effect<ReadonlyArray<ListedDocumentSeries>, InvoicingFailure>
   /** Archive or reactivate: the same state again is answered as it is, with nothing written. */
   readonly setDocumentSeriesArchived: (input: ArchiveDocumentSeriesInput) => Effect.Effect<DocumentSeries, InvoicingFailure>
 }
 
 export const createDocumentSeriesOperations = (
-  dependencies: OperationDependencies,
+  dependencies: OperationDependencies<InvoicingTransaction & SeriesListingTransaction>,
   permissions: InvoicingPermissions,
   authorize: Authorize,
 ): DocumentSeriesOperations => {
@@ -36,7 +38,7 @@ export const createDocumentSeriesOperations = (
   })
   const listDocumentSeries = () => Effect.gen(function*() {
     const context = yield* authorize(permissions.read)
-    return structuredClone(yield* dependencies.store.transaction((transaction) => transaction.listDocumentSeries(context.organization.id)))
+    return structuredClone(yield* dependencies.store.transaction((transaction) => transaction.listSeriesWithNextNumber(context.organization.id)))
   })
   const setDocumentSeriesArchived = ({ documentType, series, archived }: ArchiveDocumentSeriesInput) => Effect.gen(function*() {
     const context = yield* authorize(permissions.manageSettings)

@@ -1,11 +1,12 @@
 import { DomainConflict, type DocumentSeries, type InvoicingTransaction } from "../../cubes/invoicing/index.ts"
+import type { SeriesListingTransaction } from "../../cubes/invoicing/issuance/index.ts"
 import { read, write } from "./postgres-errors.ts"
 import { booleanInteger, booleanValue, firstRow, integer, optionalText, text, type Row } from "./postgres-rows.ts"
 import type { TransactionClient } from "./postgres-transaction.ts"
 
 type SeriesTransaction = Pick<InvoicingTransaction,
-  "addDocumentSeries" | "findDocumentSeries" | "listDocumentSeries" | "setDocumentSeriesArchived" | "findLatestIssueDate"
-  | "allocateDocumentNumber">
+  "addDocumentSeries" | "findDocumentSeries" | "setDocumentSeriesArchived" | "findLatestIssueDate"
+  | "allocateDocumentNumber"> & SeriesListingTransaction
 
 const documentSeriesFrom = (value: Row): DocumentSeries => ({
   organizationId: text(value, "organization_id"),
@@ -36,11 +37,14 @@ export const seriesTransactionAdapter = (client: TransactionClient): SeriesTrans
     const value = firstRow(rows)
     return value === undefined ? undefined : documentSeriesFrom(value)
   }),
-  listDocumentSeries: (organizationId) => read("list document series", async () => {
+  listSeriesWithNextNumber: (organizationId) => read("list document series", async () => {
     const { rows } = await client.query(
-      "SELECT * FROM document_series WHERE organization_id = $1 ORDER BY document_type, series", [organizationId],
+      `SELECT s.*, COALESCE(n.last_number, 0) + 1 AS next_number FROM document_series s
+        LEFT JOIN invoice_sequences n ON n.organization_id = s.organization_id
+          AND n.document_type = s.document_type AND n.series = s.series
+        WHERE s.organization_id = $1 ORDER BY s.document_type, s.series`, [organizationId],
     )
-    return rows.map(documentSeriesFrom)
+    return rows.map((value) => ({ ...documentSeriesFrom(value), nextNumber: integer(value, "next_number") }))
   }),
   setDocumentSeriesArchived: (documentSeries) => write("set document series archived", async () => {
     const { rowCount } = await client.query(

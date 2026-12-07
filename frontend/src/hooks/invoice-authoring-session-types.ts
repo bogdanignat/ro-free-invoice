@@ -50,6 +50,8 @@ export interface InvoiceAuthoringSession {
     readonly customersLoadMore: () => void
     /** The active invoice series, after the draft's own when it was archived since (marked). */
     readonly seriesChoices: ReadonlyArray<SeriesChoice>
+    /** Preview of the chosen series' next number; absent until the list is freshly read. */
+    readonly nextNumber: number | undefined
     readonly unitOfMeasures: ReadonlyArray<UnitOfMeasure>
     readonly form: InvoiceAuthoringForm
     readonly lines: ReadonlyArray<EditableInvoiceLine>

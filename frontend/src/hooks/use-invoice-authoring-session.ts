@@ -2,6 +2,7 @@ import { useState } from "react"
 
 import { useInvoiceAuthoringDraft } from "./use-invoice-authoring-draft.ts"
 import { useInvoiceIssuance } from "./use-invoice-issuance.ts"
+import { useNextNumber } from "./use-next-number.ts"
 import { useInvoiceAuthoringEditorActions } from "./use-invoice-authoring-editor-actions.ts"
 import { useAuthoringRecovery } from "./use-authoring-recovery.ts"
 import { useSupplyDateRefusal } from "./use-supply-date-refusal.ts"
@@ -28,6 +29,7 @@ export const useInvoiceAuthoringSession = (input: InvoiceAuthoringSessionInput):
   const [openedOn] = useState(() => todayIn(ORGANIZATION_TIME_ZONE))
   const [form, setForm] = useState(() => openingAuthoringForm(input, openedOn))
   const [lines, setLines] = useState(() => openingAuthoringLines(input, openedOn, crypto.randomUUID()))
+  const nextNumber = useNextNumber("invoice", form.series)
   const forcedUpdateLineIds = (currentDraft: DraftInvoice) => savedDraftStaleLineIds(currentDraft, input.issuer)
   // An unresolved write from this tab blocks both saving and issuing until it
   // is replayed or the user states they checked the registry.
@@ -73,7 +75,7 @@ export const useInvoiceAuthoringSession = (input: InvoiceAuthoringSessionInput):
       draft, issuer: issuerForIssueDate(input.issuer, vatDate),
       customers: input.customers, chosenCustomer: editor.chosenCustomer, customersHasMore: input.customersHasMore,
       customersLoadingMore: input.customersLoadingMore, customersLoadMore: input.customersLoadMore,
-      seriesChoices: series.choices, unitOfMeasures: input.unitOfMeasures, form, lines,
+      seriesChoices: series.choices, nextNumber, unitOfMeasures: input.unitOfMeasures, form, lines,
       savedBuyer: draft?.customerId !== undefined
         ? { customerId: draft.customerId, customer: draft.customer }
         : undefined,

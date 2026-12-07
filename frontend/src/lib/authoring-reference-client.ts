@@ -7,7 +7,7 @@ import { encoded, paged } from "./client-paths.ts"
 import { ApiFailure } from "./api-errors.ts"
 import type { BrowserTransport } from "./browser-transport.ts"
 import type {
-  Customer, DocumentSeries, Issuer, ProductPreset, UnitOfMeasure, VatCatalogue,
+  Customer, Issuer, ListedDocumentSeries, ProductPreset, UnitOfMeasure, VatCatalogue,
 } from "./draft-models.ts"
 import type { Page, PageRequest } from "./model-decoder.ts"
 
@@ -22,7 +22,7 @@ import type { Page, PageRequest } from "./model-decoder.ts"
  */
 export interface AuthoringReferenceClient {
   readonly getIssuer: (signal: AbortSignal) => Promise<Issuer | null>
-  readonly listDocumentSeries: (signal: AbortSignal) => Promise<ReadonlyArray<DocumentSeries>>
+  readonly listDocumentSeries: (signal: AbortSignal) => Promise<ReadonlyArray<ListedDocumentSeries>>
   readonly listUnitOfMeasures: (signal: AbortSignal) => Promise<ReadonlyArray<UnitOfMeasure>>
   readonly getVatCatalogue: (signal: AbortSignal) => Promise<VatCatalogue>
   /** The cube's county list and text limits: the forms offer and cap what the server accepts. */

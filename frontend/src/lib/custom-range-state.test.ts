@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 
 import {
-  INITIAL_CUSTOM_RANGE, applyCustomRange, chooseCustomRange, customRangeView, editCustomRange,
+  INITIAL_CUSTOM_RANGE, applyCustomRange, chooseCustomRange, customRangeView, editCustomRange, leaveCustomRange,
 } from "./custom-range-state.ts"
 
 const search = "status=unpaid"
@@ -33,4 +33,11 @@ void test("everything typed or refused stays with its address: Back or another f
   const refused = applyCustomRange(typed, search, customRangeView(typed, search, applied).range)
   assert.equal(refused.kind, "refused")
   assert.deepEqual(customRangeView(refused.state, "", applied), { chosen: false, range: applied, error: undefined })
+})
+
+void test("the default preset after a chosen interval shows the preset, not the interval chosen again", () => {
+  // The default preset's address is "", the one the custom interval was chosen on.
+  const chosen = chooseCustomRange(INITIAL_CUSTOM_RANGE, "")
+  assert.equal(customRangeView(chosen, "", { from: "2025-12-08", to: "2026-12-07" }).chosen, true)
+  assert.equal(customRangeView(leaveCustomRange(), "", { from: "2025-12-08", to: "2026-12-07" }).chosen, false)
 })

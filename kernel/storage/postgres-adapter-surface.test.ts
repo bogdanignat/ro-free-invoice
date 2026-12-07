@@ -37,8 +37,8 @@ const expectedInvoicingKeys = [
   "findCorrection", "findCustomer", "findDocumentSeries", "findDraft", "findIdempotencyRecord",
   "findIssuedInvoice", "findIssuer", "findLatestIssueDate", "findProductPreset", "findProforma",
   "findProformaConversion", "findProformaInvoiceConversion", "hasIssuedDocuments", "hasOpenDraftsForCustomer", "listCorrections",
-  "listCustomers", "listDocumentSeries", "listDrafts", "listInvoiceRegister", "listIssuedInvoices", "listProductPresets",
-  "listProformas", "saveCorrection", "saveCustomer", "saveDraft", "saveIdempotencyRecord",
+  "listCustomers", "listDrafts", "listInvoiceRegister", "listIssuedInvoices", "listProductPresets",
+  "listProformas", "listSeriesWithNextNumber", "saveCorrection", "saveCustomer", "saveDraft", "saveIdempotencyRecord",
   "saveIssuedInvoice", "saveIssuer", "saveProductPreset", "saveProforma", "saveProformaConversion",
   "saveProformaInvoiceConversion", "setDocumentSeriesArchived", "softDeleteCustomer",
 ]

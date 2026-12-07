@@ -3,6 +3,7 @@ import { BuyerEditor } from "./BuyerEditor.tsx"
 import { Card } from "../ui/Card.tsx"
 import { Field } from "../ui/Field.tsx"
 import { Input } from "../ui/Input.tsx"
+import { NextNumberHint } from "./NextNumberHint.tsx"
 import { SectionHeading } from "../ui/SectionHeading.tsx"
 import { Select } from "../ui/Select.tsx"
 import { StaticField } from "../ui/StaticField.tsx"
@@ -20,13 +21,16 @@ export const InvoiceAuthoringHeader = ({ session }: { readonly session: InvoiceA
     <SectionHeading title={document.draft === undefined ? "Document nou" : `Draft ${document.draft.series}`}
       description="Numărul se alocă la emitere. Totalurile sunt calculate de server la fiecare salvare." />
     <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
-      <Field label="Serie factură" required>
-        <Select required disabled={status.pending} value={document.form.series}
-          aria-describedby={feedback.seriesWarning === undefined ? undefined : "invoice-series-warning"}
-          onChange={(event) => { actions.changeForm({ series: event.currentTarget.value }) }}>
-          {document.seriesChoices.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
-        </Select>
-      </Field>
+      <div className="grid content-start gap-1">
+        <Field label="Serie factură" required>
+          <Select required disabled={status.pending} value={document.form.series}
+            aria-describedby={feedback.seriesWarning === undefined ? "invoice-next-number" : "invoice-next-number invoice-series-warning"}
+            onChange={(event) => { actions.changeForm({ series: event.currentTarget.value }) }}>
+            {document.seriesChoices.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+          </Select>
+        </Field>
+        <NextNumberHint id="invoice-next-number" series={document.form.series} nextNumber={document.nextNumber} allocatedOn="emitere" />
+      </div>
       <Field label="Data emiterii" required>
         <Input required disabled={status.pending} type="date" value={document.form.issueDate}
           onChange={(event) => { actions.chooseIssueDate(event.currentTarget.value) }} />

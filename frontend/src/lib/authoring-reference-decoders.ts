@@ -2,7 +2,7 @@ import { array, boolean, integer, nullableText, object, optionalText, text, type
 import { decodeAddress, decodeUnitOfMeasure, decodeVatCategoryCode } from "./document-snapshot-decoders.ts"
 import { decodeIssuerBranding } from "./branding-decoder.ts"
 import type {
-  DocumentSeries, Issuer, ProductPreset, VatCatalogue, VatConfiguration, VatPeriod, VatRate, VatRegistration,
+  DocumentSeries, Issuer, ListedDocumentSeries, ProductPreset, VatCatalogue, VatConfiguration, VatPeriod, VatRate, VatRegistration,
 } from "./draft-models.ts"
 import { canonicalVatTreatment } from "./draft-decoders.ts"
 import { isLegalForm } from "./issuer-legal-forms.ts"
@@ -27,8 +27,11 @@ export const decodeDocumentSeries: Decoder<DocumentSeries> = (input) => {
   }
 }
 
-export const decodeDocumentSeriesList: Decoder<ReadonlyArray<DocumentSeries>> = (input) =>
-  array(input, decodeDocumentSeries, "documentSeries")
+const decodeListedDocumentSeries: Decoder<ListedDocumentSeries> = (input) =>
+  ({ ...decodeDocumentSeries(input), nextNumber: integer(object(input).nextNumber, "nextNumber") })
+
+export const decodeDocumentSeriesList: Decoder<ReadonlyArray<ListedDocumentSeries>> = (input) =>
+  array(input, decodeListedDocumentSeries, "documentSeries")
 
 export const decodeUnitOfMeasures: Decoder<ReadonlyArray<ProductPreset["unitOfMeasure"]>> = (input) =>
   array(input, decodeUnitOfMeasure, "unitOfMeasures")

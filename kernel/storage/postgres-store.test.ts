@@ -227,9 +227,9 @@ void test("persists an issued snapshot across store recreation and isolates orga
     assert.equal(persistedDraft.customer.partyType, "company")
     assert.equal(persistedDraft.totalIncludingVat, "151.25")
     assert.deepEqual(await Effect.runPromise(restarted.listDocumentSeries()), [
-      { organizationId: "org-1", documentType: "invoice", series: "ALT", archived: false },
-      { organizationId: "org-1", documentType: "invoice", series: "RFI", archived: false },
-      { organizationId: "org-1", documentType: "proforma", series: "PRO", archived: false },
+      { organizationId: "org-1", documentType: "invoice", series: "ALT", archived: false, nextNumber: 1 },
+      { organizationId: "org-1", documentType: "invoice", series: "RFI", archived: false, nextNumber: 5 },
+      { organizationId: "org-1", documentType: "proforma", series: "PRO", archived: false, nextNumber: 3 },
     ])
 
     // Its proformas keep referencing the customer by key; a soft delete is not blocked by them.

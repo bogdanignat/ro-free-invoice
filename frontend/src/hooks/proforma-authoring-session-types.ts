@@ -44,6 +44,8 @@ export interface ProformaAuthoringSession {
     readonly customersLoadingMore: boolean
     readonly customersLoadMore: () => void
     readonly proformaSeries: ReadonlyArray<string>
+    /** Preview of the chosen series' next number; absent until the list is freshly read. */
+    readonly nextNumber: number | undefined
     readonly unitOfMeasures: ReadonlyArray<UnitOfMeasure>
     readonly form: InvoiceAuthoringForm
     readonly lines: ReadonlyArray<EditableInvoiceLine>

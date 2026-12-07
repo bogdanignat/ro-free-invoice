@@ -70,5 +70,10 @@ export const DocumentSeries = Schema.Struct({
   organizationId: Schema.String, documentType: Schema.Literal("invoice", "proforma"), series: Schema.String,
   archived: Schema.Boolean,
 })
+/** The list's row only: `nextNumber` previews the number the next document takes; nothing is reserved. */
+export const ListedDocumentSeries = Schema.Struct({
+  ...DocumentSeries.fields,
+  nextNumber: Schema.Int.annotations({ description: "Next number in this series, previewed and not reserved: it is allocated at issuance." }),
+})
 /** An archived series stays on its documents and is refused for new ones; reactivating it continues its numbering. */
 export const DocumentSeriesArchivedInput = Schema.Struct({ archived: Schema.Boolean }).annotations(bodyObject)

@@ -18,7 +18,7 @@ import type { AuditEvent, IdempotencyRecord } from "../domain/invoice.ts"
 import {
   SPV_UNRESOLVED_STATUSES, type CorrectionsTransaction, type InvoiceRegisterCursor, type InvoiceRegisterFilter, type InvoiceRegisterRow,
 } from "../corrections/index.ts"
-import type { ProformaConversion, ProformaTransaction } from "../issuance/index.ts"
+import type { ProformaConversion, ProformaTransaction, SeriesListingTransaction } from "../issuance/index.ts"
 import type { DraftInvoice, InvoicingDependencies, InvoicingTransaction, IssuedInvoice, Proforma } from "./invoicing.ts"
 import type { DocumentCursor, DraftCursor, NameCursor, PageQuery } from "./ports.ts"
 
@@ -110,7 +110,7 @@ export const memoryStore = (state: MemoryState): InvoicingDependencies["store"] 
       convertedInvoiceId: working.invoiceConversions.get(proforma.id)?.resultingInvoiceId
         ?? [...working.issued.values()].find((invoice) => invoice.organizationId === proforma.organizationId
           && invoice.sourceProformaId === proforma.id)?.id ?? null })
-    const transaction: InvoicingTransaction & CustomersTransaction & CatalogTransaction & IssuerTransaction & ProformaTransaction & CorrectionsTransaction = {
+    const transaction: InvoicingTransaction & CustomersTransaction & CatalogTransaction & IssuerTransaction & ProformaTransaction & SeriesListingTransaction & CorrectionsTransaction = {
       saveIssuer: (issuer) => Effect.sync(() => { working.issuers.set(issuer.organizationId, issuer) }),
       findIssuer: (organizationId) => Effect.succeed(working.issuers.get(organizationId)),
       hasIssuedDocuments: (organizationId, from) => Effect.sync(() => [...working.issued.values(), ...working.corrections.values()]
@@ -124,9 +124,10 @@ export const memoryStore = (state: MemoryState): InvoicingDependencies["store"] 
       findDocumentSeries: (organizationId, documentType, series) => Effect.succeed(
         working.documentSeries.get(`${organizationId}:${documentType}:${series}`),
       ),
-      listDocumentSeries: (organizationId) => Effect.succeed(
+      listSeriesWithNextNumber: (organizationId) => Effect.succeed(
         [...working.documentSeries.values()].filter((item) => item.organizationId === organizationId)
-          .sort((left, right) => left.documentType.localeCompare(right.documentType) || left.series.localeCompare(right.series)),
+          .sort((left, right) => left.documentType.localeCompare(right.documentType) || left.series.localeCompare(right.series))
+          .map((item) => ({ ...item, nextNumber: (working.sequences.get(`${organizationId}:${item.documentType}:${item.series}`) ?? 0) + 1 })),
       ),
       setDocumentSeriesArchived: (documentSeries) => Effect.sync(() => {
         working.documentSeries.set(`${documentSeries.organizationId}:${documentSeries.documentType}:${documentSeries.series}`, documentSeries)

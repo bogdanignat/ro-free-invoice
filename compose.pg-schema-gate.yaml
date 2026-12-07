@@ -8,12 +8,17 @@
 # The gate needs the installed driver, so it mounts the verifier project's
 # dependency volume read-only. It is produced by `scripts/verify-docker.sh install`.
 #
-# Run:  docker compose --file compose.pg-schema-gate.yaml run --rm schema-gate
-# Down: docker compose --file compose.pg-schema-gate.yaml down   (no volume, no -v)
+# The project name is passed on the command line: COMPOSE_PROJECT_NAME (a checkout's
+# `.env` may set it for the development stack) wins over `name:` below, and the run
+# would then recreate that stack's containers. The database service is `gate-db`,
+# not `db`, so it never shares a service name with a stack that holds data.
+#
+# Run:  docker compose --project-name ro-free-invoice-pg-schema-gate --file compose.pg-schema-gate.yaml run --rm schema-gate
+# Down: docker compose --project-name ro-free-invoice-pg-schema-gate --file compose.pg-schema-gate.yaml down   (no volume, no -v)
 name: ro-free-invoice-pg-schema-gate
 
 services:
-  db:
+  gate-db:
     image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
     environment:
       POSTGRES_DB: gate
@@ -40,10 +45,10 @@ services:
     # real base layer and not on a convenience image.
     image: node:24.19.0-alpine@sha256:d32cdf619f63fe0471182d08996dd516c6275bb5fd31ae06e55a570bd9e1ad43
     depends_on:
-      db:
+      gate-db:
         condition: service_healthy
     environment:
-      PGHOST: db
+      PGHOST: gate-db
       PGPORT: "5432"
       PGDATABASE: gate
       PGUSER: gate

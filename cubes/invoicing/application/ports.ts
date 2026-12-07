@@ -16,7 +16,6 @@ type Read<Value> = Effect.Effect<Value, PersistenceFailure>
 type Write<Value = void> = Effect.Effect<Value, TransactionFailure>
 type Save<Value> = (value: Value) => Write
 type Find<Value> = (organizationId: string, id: string) => Read<Value | undefined>
-type List<Value> = (organizationId: string, source?: DocumentSource) => Read<ReadonlyArray<Value>>
 // Paged reads return at most limit + 1 rows in the registry order; `after` is the key of the last item of the previous page.
 type PagedList<Value, Key> = (organizationId: string, page: PageQuery<Key>, source?: DocumentSource) => Read<ReadonlyArray<Value>>
 type Remove = (organizationId: string, id: string) => Write
@@ -28,7 +27,6 @@ export interface InvoicingTransaction {
     documentType: DocumentType,
     series: string,
   ) => Read<DocumentSeries | undefined>
-  readonly listDocumentSeries: List<DocumentSeries>
   readonly setDocumentSeriesArchived: Save<DocumentSeries>
   readonly saveDraft: Save<DraftInvoice>
   readonly findDraft: Find<DraftInvoice>
