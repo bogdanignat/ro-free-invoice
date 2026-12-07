@@ -59,11 +59,11 @@
         "sha256": "e419e1f9fb74bd765db5ef3527b7d60dfe739bb323c23a53afb33250beab4900"
       },
       {
-        "name": "invoicing-004-issuer-legal-forms",
+        "name": "invoicing-005-issuer-legal-forms",
         "sha256": "7b76c80f8952d5ed775890640ef89bf648bf05b70aa884f0fcf480a68075163f"
       },
       {
-        "name": "invoicing-005-issuer-contact",
+        "name": "invoicing-006-issuer-contact",
         "sha256": "966af301749336d23fcddd1a4189690f2115b44e39fa5d1b9a804d6a42561b54"
       }
     ]
