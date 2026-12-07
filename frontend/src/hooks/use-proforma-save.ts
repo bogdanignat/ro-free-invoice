@@ -6,6 +6,7 @@ import { useAuth } from "./auth-context.ts"
 import { useConfirm, useLatest } from "./use-confirm.ts"
 import { useInvoicingClients } from "./use-invoicing-clients.ts"
 import { proformasQueryKey } from "./proforma-query-keys.ts"
+import { referenceQueryKeys } from "./reference-queries.ts"
 import { lifetimeMountEffect, lifetimeRequestsEffect } from "../lib/authoring-lifetime-wiring.ts"
 import { createOperationLifetime } from "../lib/authoring-operation-lifetime.ts"
 import { confirmWhile } from "../lib/confirm-controller.ts"
@@ -58,6 +59,11 @@ export const useProformaSave = (input: ProformaSaveInput): ProformaSaveModel => 
   const [lifetime] = useState(createOperationLifetime)
   useEffect(() => lifetimeMountEffect(lifetime), [lifetime])
   useEffect(() => lifetimeRequestsEffect(lifetime), [lifetime, auth.status])
+  // Also on an unknown outcome: the proforma may exist and have taken the number.
+  const refreshAfterSave = () => {
+    void queryClient.invalidateQueries({ queryKey: proformasQueryKey })
+    void queryClient.invalidateQueries({ queryKey: referenceQueryKeys.documentSeries })
+  }
   const [controller] = useState<ProformaSaveController>(() => createProformaSaveController({
     client: {
       createProforma: (csrfToken, body, key) => clients.proformas.createProforma(csrfToken, body, key),
@@ -70,14 +76,12 @@ export const useProformaSave = (input: ProformaSaveInput): ProformaSaveModel => 
     alive: () => lifetime.isAlive(),
     effects: {
       onSaved: (proforma) => {
-        void queryClient.invalidateQueries({ queryKey: proformasQueryKey })
+        refreshAfterSave()
         void navigate({ to: `/proformas/${encodeURIComponent(proforma.id)}` })
       },
-      onOutcomeUnknown: () => {
-        // The proforma may already exist: the registry is refreshed so the
-        // outcome can be looked up instead of trusting a lost answer.
-        void queryClient.invalidateQueries({ queryKey: proformasQueryKey })
-      },
+      // The proforma may already exist: the registry is refreshed so the
+      // outcome can be looked up instead of trusting a lost answer.
+      onOutcomeUnknown: refreshAfterSave,
     },
   }))
 

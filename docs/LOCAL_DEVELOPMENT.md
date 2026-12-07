@@ -109,7 +109,7 @@ bundle, without the dev server, with `pnpm build:frontend` (it writes `frontend/
 Every cube use-case is an `Effect` and has a 1:1 authenticated HTTP endpoint. Authenticated routes under `/api`:
 
 - `GET /api/issuer` / `PUT /api/issuer` — read / configure issuer (Effect)
-- `GET /api/document-series` / `POST /api/document-series` — list / register invoice or proforma series; exact duplicates return `409 document_series_exists`
+- `GET /api/document-series` / `POST /api/document-series` — list / register invoice or proforma series; each listed series carries `nextNumber`, a preview of the number its next document takes (not reserved, absent from the POST/PUT answers); exact duplicates return `409 document_series_exists`
 - `PUT /api/document-series/:documentType/:series/archived` — body `{ "archived": true|false }`: archive or reactivate a series (200 with the series, also when it already had that state; 404 when it does not exist); new documents in an archived series answer `409 document_series_archived`, a storno still lands in its original series
 - `POST /api/customers` / `GET /api/customers` / `GET|PUT|DELETE /api/customers/:id` — create / list / read / edit / soft-delete optional customer records; `partyType=company` requires a valid CUI/CIF, while `partyType=individual` accepts an optional valid CNP; `defaultPaymentTermDays` is optional and prepopulates the due date when that customer is selected for a new document
 - `GET|POST /api/product-presets` / `PUT|DELETE /api/product-presets/:id` — manage optional description-and-unit-price presets; selection copies values into an editable line and never creates a live product-to-invoice relation

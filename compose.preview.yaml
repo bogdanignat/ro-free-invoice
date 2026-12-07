@@ -21,7 +21,10 @@
 #   PREVIEW_PG_OWNER_PASSWORD_PATH=./.local/preview-pg-owner-password \
 #   PREVIEW_PG_APP_PASSWORD_PATH=./.local/preview-pg-app-password \
 #   PREVIEW_COMPANY_LOOKUP_KEY_PATH=./.local/preview-company-lookup-key \
-#     docker compose -f compose.preview.yaml --profile preview up -d
+#     docker compose --project-name ro-free-invoice-preview -f compose.preview.yaml --profile preview up -d
+# The project name is passed on the command line: COMPOSE_PROJECT_NAME (a checkout's
+# `.env` may set it for the development stack) wins over `name:` below, and its
+# services share their names with that stack's (`db`, `migrate`, `app`).
 # To change the port, set PREVIEW_PORT and PREVIEW_ORIGIN together: the kernel pins
 # Host and Origin to PREVIEW_ORIGIN.
 name: ro-free-invoice-preview

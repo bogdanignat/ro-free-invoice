@@ -5,7 +5,7 @@ import {
   dashboardHref, dashboardRange, parseDashboardQuery, type DashboardQuery, type PeriodChoice,
 } from "../lib/dashboard-query.ts"
 import {
-  INITIAL_CUSTOM_RANGE, applyCustomRange, chooseCustomRange, customRangeView, editCustomRange,
+  INITIAL_CUSTOM_RANGE, applyCustomRange, chooseCustomRange, customRangeView, editCustomRange, leaveCustomRange,
 } from "../lib/custom-range-state.ts"
 import { ORGANIZATION_TIME_ZONE, todayIn } from "../lib/format.ts"
 import type { CollectionsStatus } from "../lib/report-models.ts"
@@ -42,7 +42,10 @@ export const useDashboardFilters = (): DashboardFiltersModel => {
   const navigate = useNavigate()
   // A history entry per change, at the address `dashboardHref` writes, so Back and Forward walk the
   // filters. The page stays where it is: a filter changes the reports, it does not open a new page.
-  const show = (next: DashboardQuery): void => { void navigate({ href: dashboardHref(next), resetScroll: false }) }
+  const show = (next: DashboardQuery): void => {
+    setCustom(leaveCustomRange())
+    void navigate({ href: dashboardHref(next), resetScroll: false })
+  }
   return {
     query,
     range,

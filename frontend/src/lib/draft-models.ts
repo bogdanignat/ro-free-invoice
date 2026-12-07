@@ -62,6 +62,11 @@ export interface DocumentSeries {
   readonly archived: boolean
 }
 
+/** A row of the series list. `nextNumber` is a preview: the number is allocated at issuance. */
+export interface ListedDocumentSeries extends DocumentSeries {
+  readonly nextNumber: number
+}
+
 export type NonVatBasis = "article_310"
 
 export interface VatConfiguration {

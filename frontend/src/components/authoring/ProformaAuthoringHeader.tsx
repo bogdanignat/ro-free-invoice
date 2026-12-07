@@ -4,6 +4,7 @@ import { Card } from "../ui/Card.tsx"
 import { Field } from "../ui/Field.tsx"
 import { Hint } from "../ui/Hint.tsx"
 import { Input } from "../ui/Input.tsx"
+import { NextNumberHint } from "./NextNumberHint.tsx"
 import { SectionHeading } from "../ui/SectionHeading.tsx"
 import { Select } from "../ui/Select.tsx"
 import { StaticField } from "../ui/StaticField.tsx"
@@ -22,13 +23,16 @@ export const ProformaAuthoringHeader = ({ session }: { readonly session: Proform
   return <Card as="div" className="grid gap-4">
     <SectionHeading title="Proformă nouă" description="Numărul se alocă la salvare. Totalurile sunt calculate de server." />
     <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
-      <Field label="Serie proformă" required>
-        <Select required disabled={status.pending} value={document.form.series}
-          onChange={(event) => { actions.changeForm({ series: event.currentTarget.value }) }}>
-          <option value="" disabled>Alege seria</option>
-          {document.proformaSeries.map((series) => <option key={series} value={series}>{series}</option>)}
-        </Select>
-      </Field>
+      <div className="grid content-start gap-1">
+        <Field label="Serie proformă" required>
+          <Select required disabled={status.pending} value={document.form.series} aria-describedby="proforma-next-number"
+            onChange={(event) => { actions.changeForm({ series: event.currentTarget.value }) }}>
+            <option value="" disabled>Alege seria</option>
+            {document.proformaSeries.map((series) => <option key={series} value={series}>{series}</option>)}
+          </Select>
+        </Field>
+        <NextNumberHint id="proforma-next-number" series={document.form.series} nextNumber={document.nextNumber} allocatedOn="salvare" />
+      </div>
       <Field label="Data emiterii" required>
         <Input required disabled={status.pending} type="date" value={document.form.issueDate}
           onChange={(event) => { actions.chooseIssueDate(event.currentTarget.value) }} />

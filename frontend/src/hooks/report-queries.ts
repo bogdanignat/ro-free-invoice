@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions, type QueryClient } from "@tanstack/react-query"
 
+import { referenceQueryKeys } from "./reference-queries.ts"
 import { invoiceRegisterQueryKey } from "./use-invoice-register.ts"
 import type { InvoicingClients } from "./use-invoicing-clients.ts"
 import type { CollectionsStatus } from "../lib/report-models.ts"
@@ -33,10 +34,11 @@ export const collectionsQueryOptions = (
   queryFn: ({ signal }) => clients.reports.collections(range, status, signal),
 })
 
-/** An invoice or a storno was issued (or may have been): the register and both reports are re-read. */
+/** An invoice or a storno was issued (or may have been): the register, both reports and the series' next numbers are re-read. */
 export const invalidateIssuedDocuments = (queryClient: QueryClient): void => {
   void queryClient.invalidateQueries({ queryKey: invoiceRegisterQueryKey })
   void queryClient.invalidateQueries({ queryKey: reportsQueryKey })
+  void queryClient.invalidateQueries({ queryKey: referenceQueryKeys.documentSeries })
 }
 
 /** A payment or its reversal moves the collections only; revenue does not depend on payments. */

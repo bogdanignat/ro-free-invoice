@@ -2,6 +2,7 @@ import { useState } from "react"
 
 import { useAuthoringRecovery } from "./use-authoring-recovery.ts"
 import { useInvoiceAuthoringEditorActions } from "./use-invoice-authoring-editor-actions.ts"
+import { useNextNumber } from "./use-next-number.ts"
 import { useProformaSave } from "./use-proforma-save.ts"
 import type {
   ProformaAuthoringSession, ProformaAuthoringSessionInput,
@@ -40,6 +41,7 @@ export const useProformaAuthoringSession = (input: ProformaAuthoringSessionInput
     periodOn(input.issuer.vatPeriods, openedOn)?.defaultCode ?? "",
     preferredUnitOfMeasure(input.unitOfMeasures),
   )])
+  const nextNumber = useNextNumber("proforma", form.series)
   const recovery = useAuthoringRecovery()
   const payload = proformaAuthoringPayload(form, lines)
   const readiness = proformaSaveReadiness({
@@ -65,7 +67,7 @@ export const useProformaAuthoringSession = (input: ProformaAuthoringSessionInput
       issuer: issuerForIssueDate(input.issuer, form.issueDate),
       customers: input.customers, chosenCustomer: editor.chosenCustomer, customersHasMore: input.customersHasMore,
       customersLoadingMore: input.customersLoadingMore, customersLoadMore: input.customersLoadMore,
-      proformaSeries: input.proformaSeries, unitOfMeasures: input.unitOfMeasures, form, lines,
+      proformaSeries: input.proformaSeries, nextNumber, unitOfMeasures: input.unitOfMeasures, form, lines,
       buyerSectorRequired: countyRequiresSector(form.county), productPresets: input.productPresets,
       presetsHasMore: input.presetsHasMore, presetsLoadingMore: input.presetsLoadingMore,
       presetsLoadMore: input.presetsLoadMore,

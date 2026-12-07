@@ -4,7 +4,7 @@ import type { InvoicingTransaction, TransactionalStore } from "../../cubes/invoi
 import type { CatalogTransaction } from "../../cubes/invoicing/catalog/index.ts"
 import type { CorrectionsTransaction } from "../../cubes/invoicing/corrections/index.ts"
 import type { CustomersTransaction } from "../../cubes/invoicing/customers/index.ts"
-import type { ProformaTransaction } from "../../cubes/invoicing/issuance/index.ts"
+import type { ProformaTransaction, SeriesListingTransaction } from "../../cubes/invoicing/issuance/index.ts"
 import type { IssuerTransaction } from "../../cubes/invoicing/issuer/index.ts"
 import type { PaymentsTransaction, TransactionalStore as PaymentsStore } from "../../cubes/invoicing/payments/index.ts"
 import { persistence } from "./postgres-errors.ts"
@@ -25,7 +25,7 @@ import { seriesTransactionAdapter } from "./postgres-series.ts"
 import { businessLockKey, transactionWith, type TransactionClient } from "./postgres-transaction.ts"
 
 export type ApplicationTransaction = InvoicingTransaction & CustomersTransaction & CatalogTransaction
-  & IssuerTransaction & ProformaTransaction & CorrectionsTransaction
+  & IssuerTransaction & ProformaTransaction & SeriesListingTransaction & CorrectionsTransaction
 
 const applicationTransactionAdapter = (client: TransactionClient): ApplicationTransaction => ({
   ...seriesTransactionAdapter(client),

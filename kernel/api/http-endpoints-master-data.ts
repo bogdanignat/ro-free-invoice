@@ -11,7 +11,7 @@ export const masterDataEndpoints = {
   getIssuer: invoicingBase(notFound(HttpApiEndpoint.get("getIssuer", "/issuer").addSuccess(I.Issuer))),
   configureIssuer: invoicingBase(conflict(validation(body(HttpApiEndpoint.put("configureIssuer", "/issuer").setPayload(I.IssuerInput)
     .addSuccess(I.ConfiguredIssuer).addError(VatRegistryUnavailableError))))),
-  listDocumentSeries: invoicingBase(HttpApiEndpoint.get("listDocumentSeries", "/document-series").addSuccess(Schema.Array(I.DocumentSeries))),
+  listDocumentSeries: invoicingBase(HttpApiEndpoint.get("listDocumentSeries", "/document-series").addSuccess(Schema.Array(I.ListedDocumentSeries))),
   addDocumentSeries: invoicingBase(conflict(validation(body(HttpApiEndpoint.post("addDocumentSeries", "/document-series").setPayload(I.DocumentSeriesInput).addSuccess(I.DocumentSeries))))),
   setDocumentSeriesArchived: invoicingBase(notFound(validation(body(HttpApiEndpoint.put("setDocumentSeriesArchived")`/document-series/${documentType}/${series}/archived`
     .setPayload(I.DocumentSeriesArchivedInput).addSuccess(I.DocumentSeries))))),

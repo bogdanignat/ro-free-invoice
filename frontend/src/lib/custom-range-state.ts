@@ -35,6 +35,13 @@ export const customRangeView = (state: CustomRangeState, search: string, applied
   error: here(state.refusal, search),
 })
 
+/**
+ * The filters moved to another address (a preset, an applied interval, a status): what was
+ * chosen or typed is forgotten. The default preset writes the address the choice was made
+ * on, so keeping it would show the custom interval chosen again over the preset's reports.
+ */
+export const leaveCustomRange = (): CustomRangeState => INITIAL_CUSTOM_RANGE
+
 export const chooseCustomRange = (state: CustomRangeState, search: string): CustomRangeState =>
   ({ ...state, chosen: { on: search, value: true } })
 

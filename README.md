@@ -1080,10 +1080,10 @@ cube. A change that breaks a gate is not mergeable.
 | `compose.prod.yaml` | production / self-host bundle; the bundled Caddy runs under the `proxy` profile | operator; `scripts/smoke-image.sh` |
 | `compose.loopback.yaml` | overlay on `compose.prod.yaml`: publishes `app` on `127.0.0.1` for a reverse proxy already on the host | operator; `scripts/smoke-image.sh` |
 | `compose.ipv4-only.yaml` | overlay on `compose.prod.yaml` for a host without IPv6 | operator |
-| `compose.preview.yaml` | the image built from the checkout, on its own cluster, secrets and volumes, at `http://invoicing-preview.localhost:3181` | developer, opt-in (`--profile preview`) |
+| `compose.preview.yaml` | the image built from the checkout, on its own cluster, secrets and volumes, at `http://invoicing-preview.localhost:3181` | developer, opt-in (`--project-name ro-free-invoice-preview --profile preview`) |
 | `compose.verify.yaml` | verification: `pnpm verify` in the pinned Node container, on the project's `db` | `scripts/verify-docker.sh verify` |
 | `compose.test.yaml` | the fast loop: `pnpm test` on the project's `db` | `scripts/verify-docker.sh test` |
-| `compose.pg-schema-gate.yaml` | test rig: the schema gate (`probes/pg-schema-gate.mjs`: migrations apply identically, object counts, every trigger refuses its write) on a throwaway cluster | by hand after a schema change; `pnpm verify` does not use it |
+| `compose.pg-schema-gate.yaml` | test rig: the schema gate (`probes/pg-schema-gate.mjs`: migrations apply identically, object counts, every trigger refuses its write) on a throwaway cluster | by hand after a schema change, with `--project-name ro-free-invoice-pg-schema-gate` (command in the file); `pnpm verify` does not use it |
 
 ### UI theme and dependency policy
 

@@ -10,7 +10,7 @@ import {
 } from "../corrections/index.ts"
 import { createCustomerOperations, type CustomerOperations, type CustomersTransaction } from "../customers/index.ts"
 import { createDraftOperations, type DraftOperations } from "../drafts/index.ts"
-import { createIssuanceOperations, type IssuanceOperations, type ProformaTransaction } from "../issuance/index.ts"
+import { createIssuanceOperations, type IssuanceOperations, type ProformaTransaction, type SeriesListingTransaction } from "../issuance/index.ts"
 import { createIssuerOperations, type BrandingNormalizer, type IssuerOperations, type IssuerTransaction, type VatRegistry } from "../issuer/index.ts"
 import type { InvoicingTransaction } from "./ports.ts"
 import { createReferenceDataOperations, type ReferenceDataOperations } from "./reference-data.ts"
@@ -21,7 +21,7 @@ export interface InvoicingDependencies {
   readonly ids: IdGenerator
   // One store whose transaction carries the kernel port and every child port, so an
   // operation that spans customers and drafts stays in one database transaction.
-  readonly store: TransactionalStore<InvoicingTransaction & CustomersTransaction & CatalogTransaction & IssuerTransaction & ProformaTransaction & CorrectionsTransaction>
+  readonly store: TransactionalStore<InvoicingTransaction & CustomersTransaction & CatalogTransaction & IssuerTransaction & ProformaTransaction & SeriesListingTransaction & CorrectionsTransaction>
   readonly branding: BrandingNormalizer
   // Given only with the company-lookup plugin on; without it a fiscal issuer change is saved unchecked.
   readonly vatRegistry?: VatRegistry | undefined
