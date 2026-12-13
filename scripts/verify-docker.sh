@@ -6,7 +6,8 @@
 #
 # Side effects: builds the local image `ro-free-invoice-verify`, creates the named
 # volumes of the `ro-free-invoice-verify` compose project (dependencies, frontend
-# dependencies, pnpm store, HOME) and writes build output into the bind-mounted
+# dependencies, MCP server dependencies in `verify-mcp-node-modules`, pnpm store,
+# HOME) and writes build output into the bind-mounted
 # working tree as the host user. The tests run on the project's own PostgreSQL
 # (`db` of compose.yaml in the main checkout): it is started when it is down and
 # never stopped. Each run creates its databases and login roles as `rfi_t_<run>_…`;
@@ -234,7 +235,7 @@ case "${command_name}" in
     [[ $# -eq 1 ]] || { echo "plan takes exactly one quoted command string" >&2; usage >&2; exit 2; }
     echo "docker compose --file ${compose_file} run --rm verify '$1'"
     echo "docker compose --file ${test_compose_file} run --rm test '$1'   # scripts/verify-docker.sh test"
-    echo "user ${HOST_UID}:${HOST_GID}; bind ${repository_root} -> /app; volumes: verify-node-modules, verify-frontend-node-modules, verify-pnpm-store, verify-home"
+    echo "user ${HOST_UID}:${HOST_GID}; bind ${repository_root} -> /app; volumes: verify-node-modules, verify-frontend-node-modules, verify-mcp-node-modules, verify-pnpm-store, verify-home"
     echo "postgres: db of ${main_checkout}/compose.yaml (ro-free-invoice_default); test databases rfi_t_${RFI_TEST_RUN}_*"
     ;;
   help | --help | -h)

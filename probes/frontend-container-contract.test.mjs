@@ -225,17 +225,18 @@ void test("the build context excludes env files anywhere and the host's frontend
   for (const entry of ["Caddyfile", "image-digests.txt"]) assert.ok(untracked.includes(entry), `.gitignore must list ${entry}`)
 })
 
-void test("the release publishes one image and verifies through the Docker harness", () => {
+void test("the release publishes the application and MCP images and verifies through the Docker harness", () => {
   const release = source(".github/workflows/release.yaml")
-  assert.equal((release.match(/docker\/build-push-action/gu) ?? []).length, 1)
+  assert.equal((release.match(/docker\/build-push-action/gu) ?? []).length, 2)
   assert.doesNotMatch(release, /-frontend|frontend\/Dockerfile/u)
   assert.match(release, /^ {2}verify:\n {4}uses: \.\/\.github\/workflows\/verify\.yaml$/mu)
   assert.match(release, /^ {2}build:\n {4}needs: verify$/mu, "nothing is published without verify")
   assert.match(source(".github/workflows/verify.yaml"), /run: scripts\/verify-docker\.sh verify/u)
   assert.doesNotMatch(release, /run: pnpm verify/u, "pnpm verify needs PostgreSQL; the runner has none")
   const digests = source("image-digests.txt.example").split("\n").filter((line) => line !== "" && !line.startsWith("#"))
-  assert.equal(digests.length, 2, "the version, then one digest")
+  assert.equal(digests.length, 3, "the version, then two digests")
   assert.match(digests[1] ?? "", /\/ro-free-invoice@sha256:[0-9a-f]{64}$/u)
+  assert.match(digests[2] ?? "", /\/ro-free-invoice-mcp@sha256:[0-9a-f]{64}$/u)
 })
 
 void test("ANAF: the environment is test unless written out; the client and its secrets come only with the overlay, all required", () => {
