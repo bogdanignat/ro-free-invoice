@@ -1,0 +1,90 @@
+# Optional overlay on compose.prod.yaml: the MCP server (mcp/) next to the application. Add it
+# after the installation's own files, e.g. in .env:
+#
+#   COMPOSE_FILE=compose.prod.yaml:compose.loopback.yaml:compose.mcp.yaml
+#
+# The first time, start it with a plain `docker compose up -d`: `app` must be recreated too, to
+# serve the Bearer API. From then on scripts/production/deploy.sh updates both.
+#
+# No port is published: a tunnel or proxy in the project network reaches http://mcp:3110, one on
+# the host needs compose.mcp-loopback.yaml. Three secret files and the client id come from the
+# image's scripts/gen-oauth-secrets.mjs (.env.example, "MCP server").
+# One replica only: the OAuth state is a file with a lock, not shared between containers.
+services:
+  app:
+    environment:
+      # The MCP server calls the application through its Bearer API.
+      RFI_BEARER_API: "on"
+
+  mcp:
+    image: ${RFI_MCP_IMAGE:-ghcr.io/bogdanignat/ro-free-invoice-mcp}:${MCP_IMAGE_TAG:?Set MCP_IMAGE_TAG, e.g. local for your own build or 1.3.0@sha256:<digest> for a release}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+    environment:
+      MCP_OAUTH_ISSUER: ${MCP_OAUTH_ISSUER:?Set MCP_OAUTH_ISSUER to the public https origin of the MCP server, e.g. https://mcp.example.com}
+      MCP_OAUTH_CLIENT_ID: ${MCP_OAUTH_CLIENT_ID:?Set MCP_OAUTH_CLIENT_ID to the OAuth client id printed by gen-oauth-secrets.mjs}
+      # The application's own origin: it refuses a request whose Host does not match it.
+      APP_PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN to the public https origin, e.g. https://invoice.example.com}
+      APP_API_URL: http://app:3000
+      MCP_STATE_DIR: /data
+      MCP_OAUTH_SIGNING_SECRET_FILE: /run/secrets/mcp_oauth_signing_secret
+      MCP_OAUTH_CLIENT_SECRET_HASH_FILE: /run/secrets/mcp_oauth_client_secret_hash
+      MCP_CONSENT_PASSWORD_HASH_FILE: /run/secrets/mcp_consent_password_hash
+      # The same token as the application's AUTH_TOKEN_FILE.
+      APP_API_TOKEN_FILE: /run/secrets/api_token
+      # Optional, passed through only when set in .env; unset means the server's default. A
+      # number set to an empty value stops the server at startup.
+      MCP_OAUTH_ALLOW_DCR:
+      MCP_OAUTH_CLIENT_EPOCH:
+      MCP_OAUTH_TOKEN_TTL:
+      MCP_OAUTH_REFRESH_TTL:
+      MCP_OAUTH_CODE_TTL:
+      MCP_OAUTH_EXTRA_REDIRECT_URIS:
+      MCP_OAUTH_STATIC_REDIRECT_URIS:
+      MCP_ALLOWED_ORIGINS:
+    secrets:
+      - mcp_oauth_signing_secret
+      - mcp_oauth_client_secret_hash
+      - mcp_consent_password_hash
+      - api_token
+    volumes:
+      - invoicing-mcp-state:/data
+    depends_on:
+      app:
+        condition: service_healthy
+    expose:
+      - "3110"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3110/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    # No `init: true` and no `hostname:`: /data/oauth-state.lock names node's pid (1) and the
+    # container's id, which is how a lock left by a killed process is told from a live one.
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+secrets:
+  mcp_oauth_signing_secret:
+    file: ${MCP_OAUTH_SIGNING_SECRET_PATH:?Set MCP_OAUTH_SIGNING_SECRET_PATH to the operator-created signing secret file}
+  mcp_oauth_client_secret_hash:
+    file: ${MCP_OAUTH_CLIENT_SECRET_HASH_PATH:?Set MCP_OAUTH_CLIENT_SECRET_HASH_PATH to the operator-created client secret hash file}
+  mcp_consent_password_hash:
+    file: ${MCP_CONSENT_PASSWORD_HASH_PATH:?Set MCP_CONSENT_PASSWORD_HASH_PATH to the operator-created consent password hash file}
+
+volumes:
+  # A local Docker volume, not NFS: the lock is made with link(), so it needs hard links.
+  invoicing-mcp-state:
+    name: ro-free-invoice-mcp-state

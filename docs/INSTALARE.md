@@ -17,6 +17,10 @@ Plugin-uri opționale, toate pornite implicit (`RFI_PLUGINS`): `payments` (plă�
 `efactura` (XML-ul și, cu înregistrarea ta la ANAF, trimiterea în SPV) și `company-lookup`
 (datele unei firme după CUI, de la ANAF sau openapi.ro).
 
+Separat, opțional și oprit implicit: **serverul MCP**, cu imaginea lui, adăugat prin
+`compose.mcp.yaml`. Conectează Claude sau ChatGPT la instalarea ta, prin OAuth. Instalarea de mai
+jos nu are nevoie de el; îl adaugi oricând după aceea: [`docs/MCP.md`](./MCP.md) (în engleză).
+
 ## 2. Cerințe
 
 - Server Linux `amd64` (pe `arm64` construiești imaginea din sursă: README, „Quick start (self-host)”); câteva sute de MB de disc ajung pentru ani de facturi.

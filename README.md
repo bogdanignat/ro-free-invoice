@@ -123,6 +123,9 @@ a rewrite.
   provider is chosen in **Integrări**; at most one is on, and both may be off. A
   proposal is a card with a **Completează** button: nothing in the form changes without that
   click. The issuer's VAT regime is never changed from a lookup.
+- **MCP server** (optional, its own image): connects Claude, ChatGPT and other MCP clients to the
+  installation through OAuth, to read documents and reports, prepare drafts and issue proformas and
+  invoices. It is off until you add `compose.mcp.yaml`; see [`docs/MCP.md`](./docs/MCP.md).
 - **Operations**: idempotent migrations, a `doctor` health report, artifact reconciliation,
   versioned backup with verified restore, liveness and readiness endpoints.
 
@@ -321,7 +324,8 @@ To skip `-f`/`--profile` on every command, set `COMPOSE_FILE` (and `COMPOSE_PROF
 
 The quick start above builds the image from the checkout. A versioned release instead
 ships `compose.prod.yaml`, `compose.loopback.yaml`, `.env.example`, `Caddyfile.example`,
-`image-digests.txt` and the docs, with one published image: set `RFI_IMAGE` to the
+`image-digests.txt` and the docs. The application is one published image; the optional MCP
+server has its own, published next to it ([`docs/MCP.md`](./docs/MCP.md)). Set `RFI_IMAGE` to the
 registry path (default `ghcr.io/bogdanignat/ro-free-invoice`) and `IMAGE_TAG` to the
 digest from `image-digests.txt`, e.g. `IMAGE_TAG=0.3.0@sha256:<digest>`, then
 `docker compose -f compose.prod.yaml pull` and continue from step 3. Install, upgrade,
@@ -1033,14 +1037,16 @@ kernel/outbound/             outbound HTTP: bounded reads, no redirects
 kernel/ops/                  CLI, backup and restore
 frontend/                    browser UI: Vite + TanStack Router (file routes in src/routes), built into
                              frontend/dist and served by the kernel from RFI_UI_DIR
+mcp/                         optional MCP server: its own npm package, Dockerfile and image (mcp/README.md)
 bin/ro-free-invoice.ts        CLI entry point, also the container command
 probes/                      repository gates: runtime, package shape, tests, size, boundaries
 scripts/                     e-Factura fixtures, the local warden helper, the Docker verifier rig (verify-docker.sh)
 docs/                        local development and release procedures
 compose.yaml                 local development stack (Warden routes to app)
 compose.prod.yaml            production / self-host bundle; compose.loopback.yaml publishes app on 127.0.0.1
+compose.mcp.yaml             optional overlay: the MCP server; compose.mcp-loopback.yaml publishes it on 127.0.0.1
 compose.preview.yaml         opt-in preview of the image on its own fixture stack
-Dockerfile                   the one image: pinned Node, kernel plus the UI built in its ui-builder stage
+Dockerfile                   the application image: pinned Node, kernel plus the UI built in its ui-builder stage
 ```
 
 Stack: Node 24, TypeScript, [Effect](https://effect.website) (`effect`, `@effect/platform`),
@@ -1082,6 +1088,8 @@ cube. A change that breaks a gate is not mergeable.
 | `compose.prod.yaml` | production / self-host bundle; the bundled Caddy runs under the `proxy` profile | operator; `scripts/smoke-image.sh` |
 | `compose.loopback.yaml` | overlay on `compose.prod.yaml`: publishes `app` on `127.0.0.1` for a reverse proxy already on the host | operator; `scripts/smoke-image.sh` |
 | `compose.ipv4-only.yaml` | overlay on `compose.prod.yaml` for a host without IPv6 | operator |
+| `compose.mcp.yaml` | overlay on `compose.prod.yaml`: the optional MCP server, and `RFI_BEARER_API=on` for `app` | operator, through `COMPOSE_FILE` in `.env` |
+| `compose.mcp-loopback.yaml` | overlay on `compose.mcp.yaml`: publishes `mcp` on `127.0.0.1` for a reverse proxy or tunnel already on the host | operator |
 | `compose.preview.yaml` | the image built from the checkout, on its own cluster, secrets and volumes, at `http://invoicing-preview.localhost:3181` | developer, opt-in (`--project-name ro-free-invoice-preview --profile preview`) |
 | `compose.verify.yaml` | verification: `pnpm verify` in the pinned Node container, on the project's `db` | `scripts/verify-docker.sh verify` |
 | `compose.test.yaml` | the fast loop: `pnpm test` on the project's `db` | `scripts/verify-docker.sh test` |
@@ -1113,6 +1121,8 @@ non-MIT packages and packages with unclear licensing are not accepted.
   restore, rollback.
 - [`docs/ANAF.md`](./docs/ANAF.md): what an installation registers with ANAF itself for
   e-Factura.
+- [`docs/MCP.md`](./docs/MCP.md): the optional MCP server: install, HTTPS, connecting Claude and
+  ChatGPT, revocation, secret rotation, upgrade. Technical reference: [`mcp/README.md`](./mcp/README.md).
 
 ## License
 

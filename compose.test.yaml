@@ -27,6 +27,7 @@ x-test-volumes: &test-volumes
   - .:/app
   - verify-node-modules:/app/node_modules
   - verify-frontend-node-modules:/app/frontend/node_modules
+  - verify-mcp-node-modules:/app/mcp/node_modules
   - verify-pnpm-store:/pnpm-store
   - verify-home:/home/verifier
 
@@ -38,7 +39,8 @@ services:
     command:
       - |
         set -eu
-        chown ${HOST_UID}:${HOST_GID} /app/node_modules /app/frontend/node_modules /pnpm-store /pnpm-store/store /home/verifier
+        mkdir -p /app/mcp/node_modules
+        chown ${HOST_UID}:${HOST_GID} /app/node_modules /app/frontend/node_modules /app/mcp/node_modules /pnpm-store /pnpm-store/store /home/verifier
     volumes: *test-volumes
     restart: "no"
 
@@ -104,6 +106,9 @@ volumes:
   verify-frontend-node-modules:
     external: true
     name: ro-free-invoice-verify_verify-frontend-node-modules
+  verify-mcp-node-modules:
+    external: true
+    name: ro-free-invoice-verify_verify-mcp-node-modules
   verify-pnpm-store:
     external: true
     name: ro-free-invoice-verify_verify-pnpm-store

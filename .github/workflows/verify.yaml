@@ -16,7 +16,8 @@ concurrency:
 jobs:
   # `pnpm verify` needs a PostgreSQL 16 cluster, so it runs in the repository's own
   # Docker harness (compose.verify.yaml): the pinned Node/pnpm image on the project's
-  # `db` (compose.yaml), exactly as on a developer machine. No host runtime is used.
+  # `db` (compose.yaml), exactly as on a developer machine. The runner's own Node serves
+  # only deploy.test.sh, for JSON one-liners that any version runs.
   verify:
     runs-on: ubuntu-24.04
     # The harness pushes nothing.
@@ -29,5 +30,30 @@ jobs:
       - run: scripts/verify-docker.sh build
       - run: scripts/verify-docker.sh install
       - run: scripts/verify-docker.sh verify
+      - name: MCP server checks
+        run: scripts/verify-docker.sh run "cd mcp && npm ci && npm run typecheck && npm test && npm run build"
+      # A change of kernel/api must come with the regenerated snapshot.
+      - name: MCP OpenAPI snapshot matches the kernel
+        run: |
+          scripts/verify-docker.sh run "node mcp/scripts/export-openapi.ts"
+          git diff --exit-code mcp/openapi/rfi-openapi.json
+      - name: deploy.sh test
+        run: bash scripts/production/deploy.test.sh
+      # On a throwaway .env and secrets: the checkout's own are not touched.
+      - name: MCP image and Compose overlays
+        run: |
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          docker build -t ro-free-invoice-mcp:ci mcp
+          # Absolute paths: Compose resolves relative ones from the checkout, not from this .env.
+          sed "s|=\./\.local/|=$tmp/|" .env.example > "$tmp/.env"
+          scripts/init-secrets.sh "$tmp/.env"
+          for name in MCP_OAUTH_SIGNING_SECRET MCP_OAUTH_CLIENT_SECRET_HASH MCP_CONSENT_PASSWORD_HASH; do
+            echo ci > "$tmp/$name"
+            echo "${name}_PATH=$tmp/$name" >> "$tmp/.env"
+          done
+          printf '%s\n' RFI_MCP_IMAGE=ro-free-invoice-mcp MCP_IMAGE_TAG=ci \
+            MCP_OAUTH_ISSUER=https://mcp.example.com MCP_OAUTH_CLIENT_ID=ci >> "$tmp/.env"
+          docker compose --env-file "$tmp/.env" -f compose.prod.yaml -f compose.mcp.yaml -f compose.mcp-loopback.yaml config --quiet
       - if: always()
         run: scripts/verify-docker.sh down

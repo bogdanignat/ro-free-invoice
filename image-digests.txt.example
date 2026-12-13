@@ -1,7 +1,10 @@
 # Produced by the release workflow (.github/workflows/release.yaml) as the `image-digests` artifact:
-# the version, then the one image pinned by its multi-arch index digest. Copy the digest
-# into IMAGE_TAG in the .env next to compose.prod.yaml, e.g.
-#   IMAGE_TAG=0.3.0@sha256:<digest>
-# The registry path is the repository the workflow ran in (RFI_IMAGE in .env).
+# the version, the application image, then the MCP server image, each pinned by its
+# multi-arch index digest. Copy the digests into the .env next to compose.prod.yaml, e.g.
+#   IMAGE_TAG=0.3.0@sha256:<digest of ro-free-invoice>
+#   MCP_IMAGE_TAG=0.3.0@sha256:<digest of ro-free-invoice-mcp>   (only with compose.mcp.yaml)
+# The registry path is the repository the workflow ran in (RFI_IMAGE in .env), with the
+# suffix -mcp for the MCP server (RFI_MCP_IMAGE).
 0.3.0
 ghcr.io/<owner>/ro-free-invoice@sha256:0000000000000000000000000000000000000000000000000000000000000000
+ghcr.io/<owner>/ro-free-invoice-mcp@sha256:0000000000000000000000000000000000000000000000000000000000000000

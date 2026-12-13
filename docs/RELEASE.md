@@ -1,17 +1,23 @@
 # Release bundle — install, upgrade, backup, restore, rollback
 
-Each versioned release publishes one image, for `linux/amd64` (another architecture builds it from a checkout, below), to the GHCR path of the repository that ran the release workflow (for this repository `ghcr.io/bogdanignat/ro-free-invoice:<version>`). The image is the kernel: it serves the UI (the Vite build in `frontend/dist`, `RFI_UI_DIR`) and `/api` on one origin, `PUBLIC_ORIGIN`. `image-digests.txt` lists its digest; set `RFI_IMAGE` to the registry path and pin `IMAGE_TAG` to that digest. The release should ship:
+Each versioned release publishes two images, for `linux/amd64` (another architecture builds them from a checkout, below): the application and the optional MCP server ([`docs/MCP.md`](./MCP.md)). An installation without the MCP server needs only the first. The application image goes to the GHCR path of the repository that ran the release workflow (for this repository `ghcr.io/bogdanignat/ro-free-invoice:<version>`), the MCP server to the same path with the suffix `-mcp`. The application image is the kernel: it serves the UI (the Vite build in `frontend/dist`, `RFI_UI_DIR`) and `/api` on one origin, `PUBLIC_ORIGIN`. `image-digests.txt` has three lines: the version, the application image and the MCP server image, each image with its digest. Set `RFI_IMAGE` to the registry path and pin `IMAGE_TAG` to the first digest; with `compose.mcp.yaml`, `RFI_MCP_IMAGE` and `MCP_IMAGE_TAG` to the second.
+
+For the publisher: the workflow pushes the application image first, then the MCP one, and writes `image-digests.txt` last. If it fails in between, the release is incomplete: run the workflow again for the same version and use only the digests of the complete run. At the first release that publishes it, check that the GHCR package `ro-free-invoice-mcp` is public: a new package can start private, and operators could not pull it.
+
+The release should ship:
 
 ```text
 compose.prod.yaml
 compose.loopback.yaml
 compose.ipv4-only.yaml   (only for a host without IPv6)
+compose.mcp.yaml, compose.mcp-loopback.yaml   (only for the optional MCP server)
 .env.example
 Caddyfile.example
 image-digests.txt
 docs/RELEASE.md   (this file)
 docs/LOCAL_DEVELOPMENT.md
 docs/ANAF.md
+docs/MCP.md
 scripts/init-secrets.sh
 scripts/production/lib.sh, backup.sh, restore.sh   (deploy.sh needs a git checkout)
 deploy/postgres/grants.sql, db-init.sh   (the database roles; mounted by db-init)
@@ -24,7 +30,7 @@ and `IMAGE_TAG=local`. Every step below is the same for both.
 
 ## Source verification before building a release
 
-Caddy and Traefik route the public traffic to `app`, the one image. Run
+Caddy and Traefik route the public traffic to `app`, the application image. Run
 `scripts/verify-docker.sh verify` (the full `pnpm verify`, in throwaway databases on the project's PostgreSQL 16)
 before building the image. `.github/workflows/verify.yaml` runs the same harness on every pull request to
 `main` and before every release: `release.yaml` calls it, and its `build` job has `needs: verify`, so a
@@ -144,7 +150,7 @@ The commands below are written for a); with b), replace `--profile proxy` by
 `-f compose.loopback.yaml` wherever the stack is started. Setting `COMPOSE_FILE` and
 `COMPOSE_PROFILES` in `.env` (see `.env.example`) makes both unnecessary.
 
-Requirements enforced by the bundle: `read_only: true` with bounded `tmpfs`, named volume `ro-free-invoice-data`, `depends_on: migrate: service_completed_successfully` (and `migrate` on `db-init`), `HEALTHCHECK` on `/health/ready`, secrets from file, three database roles (`app` connects as `rfi_app`, DML only; `migrate` as `rfi_owner`; the `postgres` superuser only in `db` and `db-init`), json-file logs rotated at 10 MB x 5 files per service (`x-logging`), no fallback for `PUBLIC_ORIGIN`, `IMAGE_TAG` or the five secret paths, `cap_drop: [ALL]` and `no-new-privileges` on every service (`db` adds back `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID` for its entrypoint, `db-init` `DAC_READ_SEARCH` to read the secret files as root, Caddy `NET_BIND_SERVICE`), Caddy with a read-only root that writes only to `/data`, `/config` and a 16 MB `/tmp` (a `Caddyfile` `log { output file ... }` must write under `/data`, or use stdout), PostgreSQL and Caddy pinned by version and digest in `compose.prod.yaml` itself (only the application image is in `image-digests.txt`), the project network on fixed IPv4 and IPv6 subnets that `RFI_TRUSTED_PROXY` trusts by default, and HSTS (`max-age=31536000`) sent by the application on an `https:` `PUBLIC_ORIGIN`.
+Requirements enforced by the bundle: `read_only: true` with bounded `tmpfs`, named volume `ro-free-invoice-data`, `depends_on: migrate: service_completed_successfully` (and `migrate` on `db-init`), `HEALTHCHECK` on `/health/ready`, secrets from file, three database roles (`app` connects as `rfi_app`, DML only; `migrate` as `rfi_owner`; the `postgres` superuser only in `db` and `db-init`), json-file logs rotated at 10 MB x 5 files per service (`x-logging`), no fallback for `PUBLIC_ORIGIN`, `IMAGE_TAG` or the five secret paths, `cap_drop: [ALL]` and `no-new-privileges` on every service (`db` adds back `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID` for its entrypoint, `db-init` `DAC_READ_SEARCH` to read the secret files as root, Caddy `NET_BIND_SERVICE`), Caddy with a read-only root that writes only to `/data`, `/config` and a 16 MB `/tmp` (a `Caddyfile` `log { output file ... }` must write under `/data`, or use stdout), PostgreSQL and Caddy pinned by version and digest in `compose.prod.yaml` itself (`image-digests.txt` lists only the application and MCP server images), the project network on fixed IPv4 and IPv6 subnets that `RFI_TRUSTED_PROXY` trusts by default, and HSTS (`max-age=31536000`) sent by the application on an `https:` `PUBLIC_ORIGIN`.
 
 Compose does not move an existing network to other subnets. An installation whose network
 was created before the subnets were fixed (or before they changed in `.env`) needs, once,
@@ -211,6 +217,10 @@ scripts/production/deploy.sh
    `restore.sh` restores with the installed image and migrates (Restore, below).
 
 Failures are in Rollback, below. Every failure exits non-zero.
+
+With the optional MCP server (`compose.mcp.yaml` in `COMPOSE_FILE`), `deploy.sh` builds and moves
+both images; by hand, `MCP_IMAGE_TAG` changes together with `IMAGE_TAG`
+([`docs/MCP.md`](./MCP.md#upgrading-and-rollback)).
 
 Upgrading to the first version with fixed network subnets, by script or by hand:
 
@@ -411,7 +421,7 @@ docker compose -f compose.prod.yaml --profile proxy up -d
 docker compose -f compose.prod.yaml exec app node bin/ro-free-invoice.ts doctor --json
 ```
 
-Separately protect `.env` (`PUBLIC_ORIGIN`, `ORGANIZATION_ID`, `IMAGE_TAG`), the contents of the six secret files, `Caddyfile`/`compose.prod.yaml` edits and `image-digests.txt` — they are operator config, not part of the data backup. A restored database needs the same `ORGANIZATION_ID`; sessions do not survive a restore, so users unlock again.
+Separately protect `.env` (`PUBLIC_ORIGIN`, `ORGANIZATION_ID`, `IMAGE_TAG`), the contents of the six secret files, `Caddyfile`/`compose.prod.yaml` edits and `image-digests.txt` — they are operator config, not part of the data backup. With the MCP server, also protect its three secret files (`.local/mcp-oauth-signing-secret`, `.local/mcp-oauth-client-secret-hash`, `.local/mcp-consent-password-hash`); its volume `ro-free-invoice-mcp-state` is in neither the backup nor the restore, and without it the MCP clients only have to authorize again. A restored database needs the same `ORGANIZATION_ID`; sessions do not survive a restore, so users unlock again.
 
 ## Rollback
 

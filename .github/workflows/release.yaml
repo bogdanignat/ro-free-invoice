@@ -62,7 +62,15 @@ jobs:
             type=raw,value=${{ steps.version.outputs.value }}
             type=raw,value=latest,enable={{is_default_branch}}
 
-      # One image: the kernel, serving the UI built in its `ui-builder` stage.
+      - uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
+        id: meta-mcp
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-mcp
+          tags: |
+            type=raw,value=${{ steps.version.outputs.value }}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      # The application image: the kernel, serving the UI built in its `ui-builder` stage.
       - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         id: build-app
         with:
@@ -72,8 +80,23 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=app
+          cache-to: type=gha,mode=max,scope=app
+          provenance: true
+          sbom: true
+
+      # The optional MCP server (compose.mcp.yaml), with its own build context.
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        id: build-mcp
+        with:
+          context: mcp
+          file: mcp/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta-mcp.outputs.tags }}
+          labels: ${{ steps.meta-mcp.outputs.labels }}
+          cache-from: type=gha,scope=mcp
+          cache-to: type=gha,mode=max,scope=mcp
           provenance: true
           sbom: true
 
@@ -82,9 +105,12 @@ jobs:
           META_VERSION: ${{ steps.meta.outputs.version }}
           IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           DIGEST: ${{ steps.build-app.outputs.digest }}
+          MCP_IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-mcp
+          MCP_DIGEST: ${{ steps.build-mcp.outputs.digest }}
         run: |
           echo "$META_VERSION" > image-digests.txt
           echo "${IMAGE}@${DIGEST}" >> image-digests.txt
+          echo "${MCP_IMAGE}@${MCP_DIGEST}" >> image-digests.txt
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
