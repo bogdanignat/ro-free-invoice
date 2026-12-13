@@ -14,7 +14,7 @@ function schemaForMcpExposure(schema: ZodType) {
 
 export function createMcpServer(api: AppApi, tools: readonly ToolDef[] = allTools, context: ToolContext = {}): McpServer {
   const server = new McpServer(
-    { name: 'rfi-mcp', version: '0.1.0' },
+    { name: 'rfi-mcp', version: '1.3.0' },
     {
       // Modern-era clients may reuse stable discovery and registry metadata,
       // but only inside the caller's authorization context. The private scope
