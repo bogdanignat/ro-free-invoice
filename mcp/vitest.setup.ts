@@ -15,6 +15,7 @@ function secretFile(name: string, value: string): string {
 // Private per test file (setup runs once per file), so state never leaks between files.
 mkdirSync(join(dir, 'state'));
 process.env.MCP_STATE_DIR = join(dir, 'state');
+process.env.MCP_OAUTH_ISSUER = 'https://mcp.example.com';
 process.env.MCP_OAUTH_CLIENT_ID = 'test-client';
 // sha256 of the fixture secret 'test-secret'
 process.env.MCP_OAUTH_CLIENT_SECRET_HASH_FILE = secretFile('client-secret-hash', '9caf06bb4436cdbfa20af9121a626bc1093c4f54b31c0fa937957856135345b6');

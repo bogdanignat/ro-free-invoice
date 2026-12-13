@@ -17,6 +17,8 @@ const FORM_TOKEN_TTL_SEC = 600;
 const FAILURE_DELAY_MS = 300;
 const THROTTLE_WINDOW_MS = 15 * 60 * 1000;
 const THROTTLE_MAX_FAILURES = 10;
+// Across all IPs: rotating addresses (an IPv6 /64, a botnet) must not buy more guesses.
+const THROTTLE_GLOBAL_MAX_FAILURES = 30;
 
 interface AuthorizeParams {
   clientId?: string;
@@ -257,8 +259,9 @@ function sendConsentPage(res: Response, status: number, client: RegisteredClient
 }
 
 // In-process only, per instance — matches codeStore's single-instance assumption.
+// The global cap also bounds this map: only counted failures add entries, and an entry outlives at most one global window.
 const failureThrottle = new Map<string, { count: number; resetAt: number }>();
-const THROTTLE_MAX_ENTRIES = 1000;
+let globalFailures = { count: 0, resetAt: 0 };
 
 function sweepExpiredThrottleEntries(): void {
   const now = Date.now();
@@ -267,50 +270,33 @@ function sweepExpiredThrottleEntries(): void {
   }
 }
 
-function enforceThrottleCap(): void {
-  // Map preserves insertion order, so the first key is the oldest entry —
-  // same pattern as codeStore.ts's enforceCap(). Expired entries are already
-  // gone by the time this runs (sweepExpiredThrottleEntries ran first), so
-  // what's left here is all still-live throttle state.
-  //
-  // Could an attacker evict a live victim entry to unthrottle it early? Only
-  // by first getting THROTTLE_MAX_ENTRIES-1 *other* distinct source IPs to
-  // fail a consent POST (the victim's entry has to be the oldest survivor).
-  // That's a botnet the size of the cap itself operating inside the 15-minute
-  // window — and an attacker who already controls that many source IPs gains
-  // nothing by evicting: they could instead just spend those same IPs on 10
-  // direct attempts each (THROTTLE_MAX_FAILURES per IP), which is strictly
-  // more attempts than the single retry an eviction buys back. So eviction
-  // never becomes a cheaper path to guessing the password than brute-forcing
-  // with the IPs the attacker would already need to control to trigger it.
-  while (failureThrottle.size >= THROTTLE_MAX_ENTRIES) {
-    const oldestKey = failureThrottle.keys().next().value;
-    if (oldestKey === undefined) break;
-    failureThrottle.delete(oldestKey);
-  }
-}
-
 function isThrottled(ip: string): boolean {
+  const now = Date.now();
+  if (now < globalFailures.resetAt && globalFailures.count >= THROTTLE_GLOBAL_MAX_FAILURES) return true;
+
   const entry = failureThrottle.get(ip);
-  if (!entry) return false;
-  if (Date.now() > entry.resetAt) {
-    failureThrottle.delete(ip);
-    return false;
-  }
-  return entry.count >= THROTTLE_MAX_FAILURES;
+  return entry !== undefined && now < entry.resetAt && entry.count >= THROTTLE_MAX_FAILURES;
 }
 
 function recordFailure(ip: string): void {
   sweepExpiredThrottleEntries();
-  enforceThrottleCap();
 
   const now = Date.now();
+  if (now >= globalFailures.resetAt) globalFailures = { count: 0, resetAt: now + THROTTLE_WINDOW_MS };
+  globalFailures.count += 1;
+
   const entry = failureThrottle.get(ip);
-  if (!entry || now > entry.resetAt) {
+  if (!entry) {
     failureThrottle.set(ip, { count: 1, resetAt: now + THROTTLE_WINDOW_MS });
     return;
   }
   entry.count += 1;
+}
+
+/** Test-only: clears both failure counters so tests do not throttle each other. Never called from the request path. */
+export function __resetFailureThrottleForTests(): void {
+  failureThrottle.clear();
+  globalFailures = { count: 0, resetAt: 0 };
 }
 
 /** Test-only introspection of the throttle map's bound. Never read from the request path. */

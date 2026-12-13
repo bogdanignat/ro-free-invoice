@@ -1,10 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-import { logger } from './logger.js';
-
-const DEFAULT_ISSUER = 'https://mcp.example.com';
-const DEFAULT_RESOURCE = 'https://mcp.example.com/mcp';
 const DEFAULT_TOKEN_TTL_SECONDS = 3600;
 const DEFAULT_REFRESH_TTL_SECONDS = 2592000;
 const DEFAULT_CODE_TTL_SECONDS = 60;
@@ -13,6 +9,8 @@ const MIN_SIGNING_SECRET_BYTES = 32;
 // Same floor as the app's AUTH_TOKEN_FILE (kernel/auth/auth.ts).
 const MIN_API_TOKEN_CHARS = 32;
 const DEFAULT_APP_API_URL = 'http://app:3000';
+// As `URL.hostname` returns them: IPv6 keeps its brackets.
+const LOOPBACK_HOSTNAMES = ['localhost', '127.0.0.1', '[::1]'];
 
 // Kept in sync with redirectPolicy.VENDOR_REDIRECT_URIS by hand. Not imported
 // from there: config.ts must stay a dependency-free base module (everything
@@ -80,23 +78,27 @@ function readSecretFile(env: Env, name: string, minChars: number): string {
   return raw;
 }
 
-function readUrl(env: Env, name: string, fallback: string): string {
-  const value = env[name]?.trim() || fallback;
-  try {
-    return new URL(value).toString().replace(/\/$/, '');
-  } catch {
-    throw new Error(`${name} must be an absolute URL`);
-  }
-}
-
 /** An http(s) origin only: no credentials (they would be logged) and no path (`new URL(path, base)` drops it). */
 function readOrigin(env: Env, name: string, fallback?: string): URL {
-  const url = new URL(readUrl(env, name, fallback ?? requireEnv(env, name)));
+  const value = env[name]?.trim() || (fallback ?? requireEnv(env, name));
+  if (!URL.canParse(value)) {
+    throw new Error(`${name} must be an absolute URL`);
+  }
+  const url = new URL(value);
   const isHttp = url.protocol === 'http:' || url.protocol === 'https:';
   if (!isHttp || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
     throw new Error(`${name} must be an http(s) origin without credentials, path, query or fragment`);
   }
   return url;
+}
+
+/** Passwords, codes and tokens travel to the issuer, so plain http is accepted on loopback only. */
+function readIssuer(env: Env): string {
+  const url = readOrigin(env, 'MCP_OAUTH_ISSUER');
+  if (url.protocol === 'http:' && !LOOPBACK_HOSTNAMES.includes(url.hostname)) {
+    throw new Error('MCP_OAUTH_ISSUER must use https unless its host is loopback');
+  }
+  return url.origin;
 }
 
 function readTokenTtl(env: Env): number {
@@ -176,9 +178,10 @@ function readSigningSecret(env: Env): Uint8Array {
 
 /** Reads and validates every setting; any missing or malformed value refuses startup. */
 export function loadConfig(env: Env): OAuthConfig {
+  const issuer = readIssuer(env);
   return {
-    issuer: readUrl(env, 'MCP_OAUTH_ISSUER', DEFAULT_ISSUER),
-    resource: readUrl(env, 'MCP_OAUTH_RESOURCE', DEFAULT_RESOURCE),
+    issuer,
+    resource: `${issuer}/mcp`,
     clientId: requireEnv(env, 'MCP_OAUTH_CLIENT_ID'),
     clientSecretHash: readHexHash(env, 'MCP_OAUTH_CLIENT_SECRET_HASH'),
     signingSecret: readSigningSecret(env),
@@ -198,13 +201,6 @@ export function loadConfig(env: Env): OAuthConfig {
 }
 
 export const config: OAuthConfig = loadConfig(process.env);
-
-if (!config.issuer.startsWith('https:')) {
-  const issuerHost = new URL(config.issuer).hostname;
-  if (issuerHost !== 'localhost' && issuerHost !== '127.0.0.1') {
-    logger.warn('insecure_issuer_scheme', { issuer: config.issuer });
-  }
-}
 
 export function verifyClientSecret(secret: string): boolean {
   const suppliedHash = createHash('sha256').update(secret).digest();

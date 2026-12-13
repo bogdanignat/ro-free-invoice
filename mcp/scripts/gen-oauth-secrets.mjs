@@ -5,6 +5,7 @@
 
 import { createHash, randomBytes } from 'node:crypto';
 
+const MIN_CONSENT_PASSWORD_LENGTH = 16;
 const CTRL_D = '';
 const CTRL_C = '';
 const BACKSPACE = '';
@@ -65,8 +66,8 @@ async function main() {
   const signingSecret = randomBytes(32).toString('base64');
 
   const consentPassword = await readHiddenLine('Consent password (input hidden, will be hashed — never stored raw): ');
-  if (!consentPassword) {
-    console.error('Consent password must not be empty.');
+  if (consentPassword.length < MIN_CONSENT_PASSWORD_LENGTH) {
+    console.error(`Consent password must be at least ${MIN_CONSENT_PASSWORD_LENGTH} characters.`);
     process.exitCode = 1;
     return;
   }

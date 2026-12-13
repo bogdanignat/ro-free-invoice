@@ -16,6 +16,7 @@ const TOKEN = 'x'.repeat(32);
 function env(overrides: Record<string, string | undefined> = {}): Record<string, string | undefined> {
   const file = (name: string, value: string) => { const p = join(dir, name); writeFileSync(p, `${value}\n`); return p; };
   return {
+    MCP_OAUTH_ISSUER: 'https://mcp.example.com',
     MCP_OAUTH_CLIENT_ID: 'client',
     MCP_OAUTH_CLIENT_SECRET_HASH_FILE: file('csh', HASH),
     MCP_OAUTH_SIGNING_SECRET_FILE: file('sig', SIGNING),
@@ -75,6 +76,45 @@ describe('loadConfig', () => {
     'not a url',
   ])('refuses startup when APP_API_URL is %s', (value) => {
     expect(() => loadConfig(env({ APP_API_URL: value }))).toThrow('APP_API_URL');
+  });
+
+  it.each([
+    undefined,
+    '',
+    '   ',
+    'not a url',
+    'ftp://mcp.example.com',
+    'https://user@mcp.example.com',
+    'https://:pw@mcp.example.com',
+    'https://mcp.example.com/mcp',
+    'https://mcp.example.com//',
+    'https://mcp.example.com/?q=1',
+    'https://mcp.example.com/?/',
+    'https://mcp.example.com/#frag',
+  ])('refuses startup when MCP_OAUTH_ISSUER is %s', (value) => {
+    expect(() => loadConfig(env({ MCP_OAUTH_ISSUER: value }))).toThrow('MCP_OAUTH_ISSUER');
+  });
+
+  it.each([
+    'http://mcp.example.com',
+    'http://192.168.1.10:3110',
+    'http://0.0.0.0:3110',
+    'http://localhost.example.com',
+    'http://127.0.0.1.example.com',
+  ])('refuses startup when MCP_OAUTH_ISSUER is plain http off loopback: %s', (value) => {
+    expect(() => loadConfig(env({ MCP_OAUTH_ISSUER: value }))).toThrow('must use https');
+  });
+
+  it.each([
+    ['https://mcp.example.com', 'https://mcp.example.com'],
+    ['https://mcp.example.com/', 'https://mcp.example.com'],
+    ['http://localhost:3110', 'http://localhost:3110'],
+    ['http://127.0.0.1:3110', 'http://127.0.0.1:3110'],
+    ['http://[::1]:3110', 'http://[::1]:3110'],
+  ])('accepts MCP_OAUTH_ISSUER %s and derives the resource from it', (value, issuer) => {
+    const config = loadConfig(env({ MCP_OAUTH_ISSUER: value }));
+    expect(config.issuer).toBe(issuer);
+    expect(config.resource).toBe(`${issuer}/mcp`);
   });
 
   it('accepts APP_API_URL as a bare http(s) origin', () => {

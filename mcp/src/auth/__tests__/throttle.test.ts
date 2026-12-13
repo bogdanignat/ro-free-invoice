@@ -1,14 +1,15 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { Server } from 'node:http';
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach, vi } from 'vitest';
 
 import { createApp } from '../../app.js';
-import { __failureThrottleSizeForTests } from '../routes/authorize.js';
+import { __failureThrottleSizeForTests, __resetFailureThrottleForTests } from '../routes/authorize.js';
 
 const REDIRECT_URI = 'http://127.0.0.1:8765/callback';
 const CONSENT_PASSWORD = 'test-consent-password';
-const THROTTLE_MAX_ENTRIES = 1000;
+const THROTTLE_WINDOW_MS = 15 * 60 * 1000;
 const THROTTLE_MAX_FAILURES = 10;
+const THROTTLE_GLOBAL_MAX_FAILURES = 30;
 
 let server: Server;
 let baseUrl: string;
@@ -93,46 +94,59 @@ afterAll(async () => {
   });
 });
 
-describe('authorize failure throttle (bounded memory)', () => {
-  it(
-    'stays at or under the cap after more than THROTTLE_MAX_ENTRIES distinct-IP failures',
-    async () => {
-      const client = await registerClient();
-      const verifier = randomBytes(32).toString('base64url');
-      const challenge = sha256Base64Url(verifier);
-      const { formToken, query } = await getConsentForm(client.client_id, challenge);
+async function newConsentForm(): Promise<{ formToken: string; query: URLSearchParams }> {
+  const client = await registerClient();
+  return getConsentForm(client.client_id, sha256Base64Url(randomBytes(32).toString('base64url')));
+}
 
-      const floodCount = THROTTLE_MAX_ENTRIES + 50;
-      const responses = await Promise.all(
-        Array.from({ length: floodCount }, (_, i) => postConsent(query, formToken, fakeIp(i), 'wrong-password')),
-      );
-
-      for (const res of responses) {
-        expect(res.status).toBe(401);
-      }
-
-      expect(__failureThrottleSizeForTests()).toBeLessThanOrEqual(THROTTLE_MAX_ENTRIES);
-    },
-    30_000,
+/** `count` wrong-password attempts in parallel; returns their statuses. */
+async function failConsent(count: number, ipOf: (i: number) => string): Promise<number[]> {
+  const { formToken, query } = await newConsentForm();
+  const responses = await Promise.all(
+    Array.from({ length: count }, (_, i) => postConsent(query, formToken, ipOf(i), 'wrong-password')),
   );
+  return responses.map((res) => res.status);
+}
 
-  it('still throttles a single IP to 429 after THROTTLE_MAX_FAILURES wrong-password attempts', async () => {
-    const client = await registerClient();
-    const verifier = randomBytes(32).toString('base64url');
-    const challenge = sha256Base64Url(verifier);
-    const { formToken, query } = await getConsentForm(client.client_id, challenge);
+const all401 = (count: number): number[] => Array.from({ length: count }, () => 401);
 
-    const ip = '203.0.113.42'; // TEST-NET-3, distinct from the flood range used above
-    const statuses: number[] = [];
-    for (let i = 0; i < THROTTLE_MAX_FAILURES + 1; i += 1) {
-      // eslint-disable-next-line no-await-in-loop -- must be sequential: each request's throttle state depends on the previous one
-      const res = await postConsent(query, formToken, ip, 'wrong-password');
-      statuses.push(res.status);
-    }
+describe('authorize failure throttle', () => {
+  beforeEach(() => { __resetFailureThrottleForTests(); });
+  afterEach(() => { vi.useRealTimers(); });
 
-    for (let i = 0; i < THROTTLE_MAX_FAILURES; i += 1) {
-      expect(statuses[i]).toBe(401);
-    }
-    expect(statuses[THROTTLE_MAX_FAILURES]).toBe(429);
+  it('throttles one IP after THROTTLE_MAX_FAILURES failures, while another IP still gets 401', async () => {
+    const ip = '203.0.113.42';
+    expect(await failConsent(THROTTLE_MAX_FAILURES, () => ip)).toEqual(all401(THROTTLE_MAX_FAILURES));
+
+    expect(await failConsent(1, () => ip)).toEqual([429]);
+    expect(await failConsent(1, () => '203.0.113.43')).toEqual([401]);
+  });
+
+  it('throttles every IP after THROTTLE_GLOBAL_MAX_FAILURES failures from distinct IPs, even with the right password', async () => {
+    expect(await failConsent(THROTTLE_GLOBAL_MAX_FAILURES, fakeIp)).toEqual(all401(THROTTLE_GLOBAL_MAX_FAILURES));
+
+    expect(await failConsent(1, () => '203.0.113.42')).toEqual([429]);
+    const { formToken, query } = await newConsentForm();
+    expect((await postConsent(query, formToken, '203.0.113.43', CONSENT_PASSWORD)).status).toBe(429);
+  });
+
+  it('keeps the per-IP map bounded by the global cap under an IP flood', async () => {
+    const statuses = await failConsent(THROTTLE_GLOBAL_MAX_FAILURES + 50, fakeIp);
+
+    expect(statuses.filter((status) => status === 401)).toHaveLength(THROTTLE_GLOBAL_MAX_FAILURES);
+    expect(statuses.filter((status) => status === 429)).toHaveLength(50);
+    expect(__failureThrottleSizeForTests()).toBeLessThanOrEqual(THROTTLE_GLOBAL_MAX_FAILURES);
+  });
+
+  it('lifts both caps once the window expires and counts again from zero', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const ip = '203.0.113.42';
+    await failConsent(THROTTLE_MAX_FAILURES, () => ip);
+    await failConsent(THROTTLE_GLOBAL_MAX_FAILURES - THROTTLE_MAX_FAILURES, fakeIp);
+    expect(await failConsent(1, () => ip)).toEqual([429]);
+
+    vi.setSystemTime(Date.now() + THROTTLE_WINDOW_MS);
+    expect(await failConsent(THROTTLE_MAX_FAILURES, () => ip)).toEqual(all401(THROTTLE_MAX_FAILURES));
+    expect(await failConsent(1, () => ip)).toEqual([429]);
   });
 });
