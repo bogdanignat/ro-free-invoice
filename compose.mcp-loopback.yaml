@@ -1,0 +1,11 @@
+# Optional overlay on compose.mcp.yaml, for a reverse proxy or tunnel that runs on this host:
+#
+#   COMPOSE_FILE=compose.prod.yaml:compose.loopback.yaml:compose.mcp.yaml:compose.mcp-loopback.yaml
+#
+# It publishes `mcp` on the host's loopback interface only. The address is fixed here on purpose:
+# the port is never reachable from another machine. MCP_OAUTH_ISSUER is the public origin the
+# clients see, not this loopback address.
+services:
+  mcp:
+    ports:
+      - "127.0.0.1:${MCP_LOOPBACK_PORT:-3110}:3110"

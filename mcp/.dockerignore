@@ -1,0 +1,16 @@
+# The build context is mcp/. scripts/gen-oauth-secrets.mjs and scripts/oauth-smoke.mjs stay in it.
+node_modules
+**/node_modules
+dist
+coverage
+.env
+.env.*
+**/.env
+**/.env.*
+.git
+Dockerfile
+.dockerignore
+README.md
+openapi
+scripts/export-openapi.ts
+**/*.test.ts

@@ -52,6 +52,7 @@ env_require() {
 
 # Replaces each `KEY=` line in place (appends the missing ones), then renames
 # atomically: a reader sees the old file or the new one, never half of it.
+# `return 0`, not a bare one: run from a trap, bash < 5.3 makes that the trapped exit status.
 env_set() {
   local tmp
   tmp="$(mktemp "$ENV_FILE.XXXXXX")" || return 1
@@ -62,7 +63,7 @@ env_set() {
     index(line, "=") > 1 && (key in value) { print value[key]; written[key] = 1; next }
     { print }
     END { for (key in value) if (!(key in written)) print value[key] }' "$ENV_FILE" > "$tmp" \
-    && chmod "$(stat -c %a "$ENV_FILE")" "$tmp" && mv -f "$tmp" "$ENV_FILE" && return
+    && chmod "$(stat -c %a "$ENV_FILE")" "$tmp" && mv -f "$tmp" "$ENV_FILE" && return 0
   rm -f "$tmp"
   return 1
 }
@@ -84,7 +85,8 @@ load_env() {
   while read -r key; do
     case "$key" in PATH | HOME | USER | SHELL | TMPDIR) ;; *) unset "$key" ;; esac
   done < <(sed -nE 's/^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*)=.*/\1/p' "$ENV_FILE")
-  unset COMPOSE_FILE COMPOSE_PROFILES COMPOSE_PROJECT_NAME IMAGE_TAG RFI_IMAGE
+  # Every MCP_*: compose.mcp.yaml passes optional ones through, so a stray export would reach `mcp`.
+  unset COMPOSE_FILE COMPOSE_PROFILES COMPOSE_PROJECT_NAME IMAGE_TAG RFI_IMAGE RFI_MCP_IMAGE "${!MCP_@}"
   RFI_IMAGE="$(env_get RFI_IMAGE)"
   RFI_IMAGE="${RFI_IMAGE:-ghcr.io/bogdanignat/ro-free-invoice}"
   [[ "$RFI_IMAGE" =~ ^[a-z0-9][a-z0-9._/-]*$ ]] || die "RFI_IMAGE in $ENV_FILE is not valid: $RFI_IMAGE"
@@ -112,6 +114,13 @@ compose_init() {
     COMPOSE+=(-f "$file")
   done
   [[ "$found" == 1 ]] || die "COMPOSE_FILE in $ENV_FILE must include compose.prod.yaml"
+}
+
+# Whether COMPOSE_FILE names this file of the installation, however its path is spelled.
+compose_has_file() {
+  local file
+  for file in "${COMPOSE[@]}"; do [[ "$file" -ef "$RFI_ROOT/$1" ]] && return 0; done
+  return 1
 }
 
 compose() { "${COMPOSE[@]}" "$@"; }
@@ -201,6 +210,7 @@ doctor_ready() {
 # start the exited `migrate` again, which refuses while `app` holds the maintenance key. Ready means healthy, `doctor` ready (plus an
 # optional condition) and every service up. app-stopped goes once `app` is healthy:
 # from then on it runs, whatever fails after it.
+# start_stack <tag> [<doctor condition>] [<service the caller starts itself>]
 start_stack() {
   local -a rest
   compose rm -f -s migrate >/dev/null 2>&1 || true
@@ -208,7 +218,7 @@ start_stack() {
   wait_app_healthy 300 || return 1
   app_started
   doctor_ready "$RFI_IMAGE:$1" "${2:-true}" || { warn "app is healthy, but doctor --json is not ready"; return 1; }
-  mapfile -t rest < <(compose config --services | grep -vxE 'db|db-init|migrate|app' || true)
+  mapfile -t rest < <(compose config --services | grep -vxE "db|db-init|migrate|app${3:+|$3}" || true)
   ((${#rest[@]} == 0)) || compose up -d --pull never --no-deps "${rest[@]}" \
     || { warn "app is ready, but ${rest[*]} did not start: docker compose logs ${rest[*]}"; return 1; }
 }
