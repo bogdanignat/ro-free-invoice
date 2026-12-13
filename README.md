@@ -30,6 +30,7 @@ works, how to install and run it.
 - [Database access](#database-access)
 - [Configuration](#configuration)
 - [e-Factura with ANAF](#e-factura-with-anaf)
+- [MCP server (optional)](#mcp-server-optional)
 - [Data, backup and restore](#data-backup-and-restore)
 - [Upgrading](#upgrading)
 - [API](#api)
@@ -543,6 +544,8 @@ Variables used only by the Compose files, in `.env`:
 | `PG_VOLUME_NAME` | name of the cluster volume in `compose.yaml`, default `rfi-dev-postgres` |
 | `BACKUP_STAGING_VOLUME_NAME` | name of the `backup`/`restore` staging volume in `compose.yaml`, default `rfi-dev-backup-staging` |
 
+The optional MCP overlay (`compose.mcp.yaml`) adds its own image, OAuth and secret-path variables (`RFI_MCP_IMAGE`, `MCP_IMAGE_TAG`, `MCP_OAUTH_*`, `MCP_CONSENT_PASSWORD_HASH_PATH`); see [`docs/MCP.md`](./docs/MCP.md) and [`mcp/README.md`](./mcp/README.md).
+
 ## e-Factura with ANAF
 
 Optional, with the `efactura` plugin on. Without these settings the application runs as
@@ -599,6 +602,28 @@ the registration itself, step by step, in
    certificatul": the certificate is chosen at ANAF, and the tokens stay in the backend,
    encrypted with the token key. Each invoice or storno is then sent with "Trimite în
    e-Factura" ([`docs/EFACTURA.md`](./docs/EFACTURA.md)).
+
+## MCP server (optional)
+
+Off by default. The standalone MCP server (`mcp/`, published separately as
+`ghcr.io/bogdanignat/ro-free-invoice-mcp`) lets Claude, ChatGPT and other MCP clients read
+invoices, customers and reports, prepare drafts and, on your confirmation, issue proformas
+and invoices.
+
+- **Overlay**: add `compose.mcp.yaml` (and `compose.mcp-loopback.yaml` when your reverse
+  proxy or tunnel runs on the host) to `COMPOSE_FILE`. The overlay turns `RFI_BEARER_API=on`
+  for `app` and isolates `mcp` on its own `ro-free-invoice-mcp-state` volume; `mcp` has no
+  PostgreSQL credentials and mounts neither the database nor the PDF volume.
+- **Auth**: built-in OAuth 2.1 (PKCE `S256`, Dynamic Client Registration, rotating refresh
+  tokens) behind a consent password generated with `scripts/gen-oauth-secrets.mjs` inside the
+  image (at least 16 characters, per-IP and global throttle). `MCP_OAUTH_ISSUER` requires a
+  strict HTTPS origin (`http://` is accepted on loopback only).
+- **Upgrades**: `scripts/production/deploy.sh` detects `compose.mcp.yaml`, builds and starts
+  both images, and rolls back only `mcp` if it fails after `app` passes `doctor --json`.
+
+Setup, HTTPS routing, client connection, revocation and secret rotation:
+[`docs/MCP.md`](./docs/MCP.md). Variables, tools and internals:
+[`mcp/README.md`](./mcp/README.md).
 
 ## Data, backup and restore
 
@@ -1068,6 +1093,9 @@ scripts/verify-docker.sh verify                  # pnpm verify: runtime gate, li
                                                  # test/size/boundary gates
 scripts/verify-docker.sh test                    # pnpm test only — the fast loop
 scripts/verify-docker.sh test "node --test kernel/storage/pagination.test.ts"
+scripts/verify-docker.sh run "cd mcp && npm ci && npm run typecheck && npm test && npm run build"
+scripts/verify-docker.sh run "node mcp/scripts/export-openapi.ts"   # regenerate MCP OpenAPI snapshot after API changes
+bash scripts/production/deploy.test.sh                              # production deploy.sh tests
 scripts/verify-docker.sh down                    # stops both rigs; removes no volume
 scripts/smoke-image.sh                           # the shipped image on its own compose project
 ```
